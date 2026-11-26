@@ -18,6 +18,15 @@ export default defineConfig({
     schema: {
       SUPABASE_URL: envField.string({ context: "server", access: "secret", optional: true }),
       SUPABASE_KEY: envField.string({ context: "server", access: "secret", optional: true }),
+      SUPABASE_SERVICE_ROLE_KEY: envField.string({ context: "server", access: "secret", optional: true }),
+      GEMINI_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
+      GEMINI_MODEL: envField.string({
+        context: "server",
+        access: "secret",
+        optional: true,
+        default: "gemini-2.5-flash",
+      }),
+      GEMINI_TIMEOUT_MS: envField.number({ context: "server", access: "secret", optional: true, default: 8000 }),
     },
   },
 });
