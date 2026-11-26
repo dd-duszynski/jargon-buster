@@ -331,17 +331,17 @@ export interface KnowledgeRegistryResult {
 
 #### Manual
 
-- [ ] 2.4 Optional live probe with a Google AI Studio GEMINI_API_KEY confirms gemini-2.5-flash returns structured Level I and II JSON within < 3000 ms
+- [x] 2.4 Optional live probe with a Google AI Studio GEMINI_API_KEY confirms gemini-2.5-flash returns structured Level I and II JSON within < 3000 ms
 
 ### Phase 3: Global Knowledge Registry Contract & Verification
 
 #### Automated
 
-- [x] 3.1 Full unit and registry contract test suite passes: npm test — 2ffe33b
-- [x] 3.2 Type checking passes: npx astro sync && npx astro check — 2ffe33b
-- [x] 3.3 Linting passes: npm run lint — 2ffe33b
-- [x] 3.4 Production Cloudflare Worker bundle builds without LLM or Supabase secrets set: npm run build — 2ffe33b
+- [x] 3.1 Full unit and registry contract test suite passes: npm test — 07afa26
+- [x] 3.2 Type checking passes: npx astro sync && npx astro check — 07afa26
+- [x] 3.3 Linting passes: npm run lint — 07afa26
+- [x] 3.4 Production Cloudflare Worker bundle builds without LLM or Supabase secrets set: npm run build — 07afa26
 
 #### Manual
 
-- [ ] 3.5 End-to-end local check against local Supabase confirms first lookup populates public.concepts via service-role client and second lookup returns cached row in < 500 ms with zero Gemini fetch calls
+- [x] 3.5 End-to-end local check against local Supabase confirms first lookup populates public.concepts via service-role client and second lookup returns cached row in < 500 ms with zero Gemini fetch calls
