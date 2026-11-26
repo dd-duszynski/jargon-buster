@@ -3,7 +3,7 @@ change_id: knowledge-registry-llm-contract
 title: Kontrakt globalnego rejestru wiedzy i bramki modelu językowego
 status: implementing
 created: 2026-11-25
-updated: 2026-11-25
+updated: 2026-11-26
 archived_at: null
 ---
 

@@ -312,22 +312,22 @@ export interface KnowledgeRegistryResult {
 
 #### Automated
 
-- [x] 1.1 Migration SQL and seed stub exist at supabase/migrations/20261125000000_create_concepts_registry.sql and supabase/seed.sql
-- [x] 1.2 Astro env types sync and typecheck pass: npx astro sync && npx astro check
-- [x] 1.3 Test runner executes cleanly: npm test
-- [x] 1.4 Linting passes with zero errors or warnings: npm run lint
+- [x] 1.1 Migration SQL and seed stub exist at supabase/migrations/20261125000000_create_concepts_registry.sql and supabase/seed.sql — cb57d5a
+- [x] 1.2 Astro env types sync and typecheck pass: npx astro sync && npx astro check — cb57d5a
+- [x] 1.3 Test runner executes cleanly: npm test — cb57d5a
+- [x] 1.4 Linting passes with zero errors or warnings: npm run lint — cb57d5a
 
 #### Manual
 
-- [x] 1.5 Local Supabase resets cleanly with npx supabase db reset (when Docker is running) and RLS blocks direct anon/authenticated writes to public.concepts
+- [x] 1.5 Local Supabase resets cleanly with npx supabase db reset (when Docker is running) and RLS blocks direct anon/authenticated writes to public.concepts — cb57d5a
 
 ### Phase 2: Term/Domain Normalization & Gemini LLM Gateway
 
 #### Automated
 
-- [ ] 2.1 Unit tests for normalization and Gemini gateway pass: npm test
-- [ ] 2.2 Type checking passes: npx astro sync && npx astro check
-- [ ] 2.3 Linting passes with zero console or strictTypeChecked violations: npm run lint
+- [x] 2.1 Unit tests for normalization and Gemini gateway pass: npm test
+- [x] 2.2 Type checking passes: npx astro sync && npx astro check
+- [x] 2.3 Linting passes with zero console or strictTypeChecked violations: npm run lint
 
 #### Manual
 
