@@ -211,7 +211,7 @@ export function createKnowledgeRegistry(options: KnowledgeRegistryOptions): Know
     const readableClient = requireClient(readerClient, "reader");
 
     const startedAt = nowImpl();
-    const cachedRow = null;
+    const cachedRow = await fetchConceptRow(readableClient, key);
     if (cachedRow !== null) {
       const entry = mapRowToConceptEntry(cachedRow);
       const telemetry = emitTelemetry(

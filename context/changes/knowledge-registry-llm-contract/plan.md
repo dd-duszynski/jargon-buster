@@ -337,10 +337,10 @@ export interface KnowledgeRegistryResult {
 
 #### Automated
 
-- [x] 3.1 Full unit and registry contract test suite passes: npm test
-- [x] 3.2 Type checking passes: npx astro sync && npx astro check
-- [x] 3.3 Linting passes: npm run lint
-- [x] 3.4 Production Cloudflare Worker bundle builds without LLM or Supabase secrets set: npm run build
+- [x] 3.1 Full unit and registry contract test suite passes: npm test — 2ffe33b
+- [x] 3.2 Type checking passes: npx astro sync && npx astro check — 2ffe33b
+- [x] 3.3 Linting passes: npm run lint — 2ffe33b
+- [x] 3.4 Production Cloudflare Worker bundle builds without LLM or Supabase secrets set: npm run build — 2ffe33b
 
 #### Manual
 
