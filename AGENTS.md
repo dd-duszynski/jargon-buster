@@ -5,7 +5,11 @@
 ## Architecture & Conventions
 
 - **Rendering**: Full SSR (`output: "server"` in `@astro.config.mjs`); all routes render server-side by default.
-- **Auth flow**: `@src/lib/supabase.ts` creates a cookie-based `@supabase/ssr` client using server-only `astro:env/server` secrets (`SUPABASE_URL`, `SUPABASE_KEY`). `@src/middleware.ts` attaches `context.locals.user` (typed in `@src/env.d.ts`) and redirects unauthenticated requests from `PROTECTED_ROUTES` (`/dashboard`). Endpoints live in `src/pages/api/auth/{signin,signup,signout}.ts`; pages in `src/pages/auth/{signin,signup,confirm-email}.astro` and `src/pages/dashboard.astro`.
+- **Auth flow**: `@src/lib/supabase.ts` creates a cookie-based `@supabase/ssr` client (`createClient()`) using server-only `astro:env/server` secrets (`SUPABASE_URL`, `SUPABASE_KEY`) and a `service_role` admin client (`createAdminClient()`, requiring `SUPABASE_SERVICE_ROLE_KEY`). `@src/middleware.ts` attaches `context.locals.user` (typed in `@src/env.d.ts`) and redirects unauthenticated requests from `PROTECTED_ROUTES` (`/dashboard`). Endpoints live in `src/pages/api/auth/{signin,signup,signout}.ts`; pages in `src/pages/auth/{signin,signup,confirm-email}.astro` and `src/pages/dashboard.astro`.
+- **Knowledge registry & LLM contract**: Downstream slices (`S-01`..`S-05`) must use these server modules instead of querying `public.concepts` (`@supabase/migrations/20261125000000_create_concepts_registry.sql`, `@src/lib/database.types.ts`) or calling Gemini directly:
+  - `@src/lib/concept-key.ts` — `normalizeTerm()`, `normalizeDomain()`, `buildConceptKey()`, `ConceptValidationError` (NFC/Polish-locale normalization, `<= 80` chars, `<= 6` words).
+  - `@src/lib/llm-gateway.ts` — `createGeminiGateway()`, `LLM_SLA_THRESHOLD_MS` (`3000`), `LlmGatewayError` (`x-goog-api-key` header, `thinkingBudget: 0`, `responseSchema` + `astro/zod` validation, `AbortSignal.timeout`, zero retries).
+  - `@src/lib/knowledge-registry.ts` — `createKnowledgeRegistry()`, `CACHE_SLA_THRESHOLD_MS` (`500`), `KnowledgeRegistryError` (`getCachedConcept`, race-safe `ON CONFLICT DO NOTHING` `resolveConcept`, lazy `level_3` backfill `resolveConceptLevel3`, SLA telemetry).
 - **UI & styling**: Never use Next.js directives such as `"use client"` in React islands. Merge Tailwind classes via `cn()` from `@/lib/utils`; never concatenate class strings manually.
 - **shadcn/ui**: Components live in `src/components/ui/` (`new-york` style, `@components.json`); add new ones with `npx shadcn@latest add [name]`.
 - **Helpers**: Place shared helpers in `src/lib/`.
@@ -14,6 +18,7 @@
 
 - `npm run dev` — start dev server (Cloudflare workerd runtime)
 - `npm run build` / `npm run preview` — production SSR build (`@astrojs/cloudflare`) and local preview
+- `npm test` — run Vitest unit and contract tests (`@vitest.config.ts`)
 - `npm run lint` / `npm run lint:fix` — ESLint (`@eslint.config.js`)
 - `npm run format` — Prettier (`@.prettierrc.json`)
 - `npx astro sync && npx astro check` — sync Astro types and run type/template checks (CI gate)
@@ -23,7 +28,7 @@ Pre-commit hooks run `lint-staged` via `@.husky/pre-commit` (`@package.json`).
 
 ## Environment & CI
 
-- **Runtime & secrets**: Node.js `v26.13.0` (`@.nvmrc`). Copy `@.env.example` (`SUPABASE_URL`, `SUPABASE_KEY`) to `.env` for Node and `.dev.vars` for Cloudflare local dev.
+- **Runtime & secrets**: Node.js `v26.13.0` (`@.nvmrc`). Copy `@.env.example` (`SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, optional `GEMINI_MODEL`, `GEMINI_TIMEOUT_MS`) to `.env` for Node and `.dev.vars` for Cloudflare local dev; all server secrets are `optional: true` in `@astro.config.mjs`.
 - **Local Supabase & deploy**: `npx supabase start` (Docker, config in `@supabase/config.toml`); deploy with `npx wrangler deploy` (`@wrangler.jsonc`).
 - **CI**: Gates and smoke job definitions live in `@.github/workflows/ci.yml` (requires `SUPABASE_URL` and `SUPABASE_KEY` secrets).
 - **Commits**: Prefix commit subjects with a Conventional Commit type (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`) or a milestone tag matching `M<n> L<n>` (per `git log`), keeping subject lines <= 72 characters.

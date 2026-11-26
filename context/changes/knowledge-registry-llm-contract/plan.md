@@ -325,9 +325,9 @@ export interface KnowledgeRegistryResult {
 
 #### Automated
 
-- [x] 2.1 Unit tests for normalization and Gemini gateway pass: npm test
-- [x] 2.2 Type checking passes: npx astro sync && npx astro check
-- [x] 2.3 Linting passes with zero console or strictTypeChecked violations: npm run lint
+- [x] 2.1 Unit tests for normalization and Gemini gateway pass: npm test — 98f5352
+- [x] 2.2 Type checking passes: npx astro sync && npx astro check — 98f5352
+- [x] 2.3 Linting passes with zero console or strictTypeChecked violations: npm run lint — 98f5352
 
 #### Manual
 
@@ -337,10 +337,10 @@ export interface KnowledgeRegistryResult {
 
 #### Automated
 
-- [ ] 3.1 Full unit and registry contract test suite passes: npm test
-- [ ] 3.2 Type checking passes: npx astro sync && npx astro check
-- [ ] 3.3 Linting passes: npm run lint
-- [ ] 3.4 Production Cloudflare Worker bundle builds without LLM or Supabase secrets set: npm run build
+- [x] 3.1 Full unit and registry contract test suite passes: npm test
+- [x] 3.2 Type checking passes: npx astro sync && npx astro check
+- [x] 3.3 Linting passes: npm run lint
+- [x] 3.4 Production Cloudflare Worker bundle builds without LLM or Supabase secrets set: npm run build
 
 #### Manual
 
