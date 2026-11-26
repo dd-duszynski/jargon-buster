@@ -3,7 +3,7 @@ project: "jargon-buster"
 version: 1
 status: draft
 created: 2026-11-23
-updated: 2026-11-23
+updated: 2026-11-26
 prd_version: 1
 main_goal: speed
 top_blocker: time
@@ -41,7 +41,7 @@ Samoucy i inżynierowie eksplorujący nowe dziedziny zderzają się z hermetyczn
 
 | ID | Change ID | Outcome (user can …) | Prerequisites | PRD refs | Status |
 | --- | --- | --- | --- | --- | --- |
-| F-01 | knowledge-registry-llm-contract | (foundation) minimalny kontrakt globalnego rejestru wiedzy `(hasło, dziedzina)` i bramki wywołań modelu językowego z limitem czasu oraz pomiarem opóźnień | — | FR-009, NFR: Wydajność i percepcja, NFR: Integralność wiedzy | in-progress |
+| F-01 | knowledge-registry-llm-contract | (foundation) minimalny kontrakt globalnego rejestru wiedzy `(hasło, dziedzina)` i bramki wywołań modelu językowego z limitem czasu oraz pomiarem opóźnień | — | FR-009, NFR: Wydajność i percepcja, NFR: Integralność wiedzy | done |
 | F-02 | user-data-isolation-contract | (foundation) minimalny kontrakt izolacji prywatnych danych użytkownika na poziomie konta i weryfikacja aktywnej sesji dla zasobów prywatnych | — | NFR: Prywatność danych, Access Control | ready |
 | S-01 | core-feynman-disambiguation | użytkownik wpisuje pojęcie (również wieloznaczne), wybiera dziedzinę i otrzymuje Poziom I oraz II (natychmiast z globalnego rejestru przy powtórce) | F-01 | US-01, FR-003, FR-004, FR-005, FR-009 | blocked |
 | S-02 | lazy-academic-level | użytkownik jednym kliknięciem zakładki leniwie doczytuje Poziom III (formalizm akademicki) z czytelnym stanem ładowania i zapisem w rejestrze | S-01 | US-01, FR-006, FR-009 | proposed |
@@ -85,7 +85,7 @@ Stan wyjściowy kodu na dzień `2026-11-23` (auto-audyt + potwierdzenie użytkow
 - **Unknowns:**
   - Który konkretny dostawca i model językowy spełnia próg `< 3 s p95` przy minimalnym koszcie wywołań? — Owner: user. Block: no.
 - **Risk:** Ustawienie tego fundamentu na początku chroni przed powtarzalnymi kosztami wywołań i przekroczeniem limitów czasu w `S-01`, bez budowania przedwcześnie całej warstwy danych dla funkcji spoza rdzenia.
-- **Status:** in-progress
+- **Status:** done
 
 ### F-02: Kontrakt izolacji prywatnych danych użytkownika
 
@@ -207,3 +207,5 @@ Stan wyjściowy kodu na dzień `2026-11-23` (auto-audyt + potwierdzenie użytkow
 ## Milestone History
 
 ## Done
+
+- **F-01: (foundation) minimalny kontrakt globalnego rejestru wiedzy `(hasło, dziedzina)` i bramki wywołań modelu językowego z limitem czasu oraz pomiarem opóźnień** — Archived 2026-11-26 → `context/archive/2026-11-25-knowledge-registry-llm-contract/`. Lesson: —.
