@@ -42,7 +42,7 @@ Samoucy i inżynierowie eksplorujący nowe dziedziny zderzają się z hermetyczn
 | ID | Change ID | Outcome (user can …) | Prerequisites | PRD refs | Status |
 | --- | --- | --- | --- | --- | --- |
 | F-01 | knowledge-registry-llm-contract | (foundation) minimalny kontrakt globalnego rejestru wiedzy `(hasło, dziedzina)` i bramki wywołań modelu językowego z limitem czasu oraz pomiarem opóźnień | — | FR-009, NFR: Wydajność i percepcja, NFR: Integralność wiedzy | done |
-| F-02 | user-data-isolation-contract | (foundation) minimalny kontrakt izolacji prywatnych danych użytkownika na poziomie konta i weryfikacja aktywnej sesji dla zasobów prywatnych | — | NFR: Prywatność danych, Access Control | ready |
+| F-02 | user-data-isolation-contract | (foundation) minimalny kontrakt izolacji prywatnych danych użytkownika na poziomie konta i weryfikacja aktywnej sesji dla zasobów prywatnych | — | NFR: Prywatność danych, Access Control | in-progress |
 | S-01 | core-feynman-disambiguation | użytkownik wpisuje pojęcie (również wieloznaczne), wybiera dziedzinę i otrzymuje Poziom I oraz II (natychmiast z globalnego rejestru przy powtórce) | F-01 | US-01, FR-003, FR-004, FR-005, FR-009 | blocked |
 | S-02 | lazy-academic-level | użytkownik jednym kliknięciem zakładki leniwie doczytuje Poziom III (formalizm akademicki) z czytelnym stanem ładowania i zapisem w rejestrze | S-01 | US-01, FR-006, FR-009 | proposed |
 | S-03 | prerequisite-concepts-navigation | użytkownik widzi listę pojęć bazowych („Wymagania wstępne”) i jednym kliknięciem przechodzi do wyjaśnienia wybranego pojęcia podrzędnego | S-01 | US-01, FR-007 | proposed |
@@ -98,7 +98,7 @@ Stan wyjściowy kodu na dzień `2026-11-23` (auto-audyt + potwierdzenie użytkow
 - **Blockers:** Wpięcie produkcyjnych sekretów bazy i uwierzytelniania w środowisku docelowym (wymagane przed weryfikacją na produkcji; nie blokuje prac lokalnych)
 - **Unknowns:** —
 - **Risk:** Wydzielenie minimalnej reguły izolacji danych przed `S-04` i `S-05` zapobiega wyciekom między kontami i pozwala równolegle realizować historię oraz kolekcje po uruchomieniu `S-01`.
-- **Status:** ready
+- **Status:** in-progress
 
 ## Slices
 
