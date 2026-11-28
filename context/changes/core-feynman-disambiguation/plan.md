@@ -180,22 +180,22 @@ Build `FeynmanWorkspace.tsx`, mount it in `/dashboard`, and verify the complete 
 
 #### Automated
 
-- [x] 2.1 Unit tests pass: npm test
-- [x] 2.2 Type checking passes: npx astro sync && npx astro check
-- [x] 2.3 Linting passes: npm run lint
+- [x] 2.1 Unit tests pass: npm test — 4342a75
+- [x] 2.2 Type checking passes: npx astro sync && npx astro check — 4342a75
+- [x] 2.3 Linting passes: npm run lint — 4342a75
 
 #### Manual
 
-- [x] 2.4 None required for Phase 2
+- [x] 2.4 None required for Phase 2 — 4342a75
 
 ### Phase 3: Feynman Workspace UI & Full Verification
 
 #### Automated
 
-- [ ] 3.1 Full test suite passes: npm test
-- [ ] 3.2 Type checking passes: npx astro sync && npx astro check
-- [ ] 3.3 Linting passes: npm run lint
-- [ ] 3.4 Production Worker bundle builds cleanly: npm run build
+- [x] 3.1 Full test suite passes: npm test
+- [x] 3.2 Type checking passes: npx astro sync && npx astro check
+- [x] 3.3 Linting passes: npm run lint
+- [x] 3.4 Production Worker bundle builds cleanly: npm run build
 
 #### Manual
 

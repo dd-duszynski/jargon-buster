@@ -1,0 +1,344 @@
+import { useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { PREDEFINED_DOMAINS } from "@/lib/feynman-prompt";
+import type { ConceptEntry, RegistryTelemetryEvent } from "@/lib/knowledge-registry";
+import { cn } from "@/lib/utils";
+
+interface ResolveConceptSuccessResponse {
+  entry: ConceptEntry;
+  telemetry: RegistryTelemetryEvent;
+}
+
+interface ResolveConceptErrorResponse {
+  error?: {
+    code?: string;
+    message?: string;
+  };
+}
+
+export interface FeynmanWorkspaceProps {
+  userEmail?: string;
+}
+
+const CUSTOM_DOMAIN_KEY = "__custom__";
+
+function mapErrorMessage(status: number, payload: ResolveConceptErrorResponse | null): string {
+  const code = payload?.error?.code;
+  if (status === 401 || code === "UNAUTHENTICATED") {
+    return "Sesja wygasła. Zaloguj się ponownie, aby kontynuować.";
+  }
+  if (status === 400 || code === "INVALID_INPUT") {
+    return "Sprawdź wpisane pojęcie i dziedzinę (maksymalnie 80 znaków i 6 słów).";
+  }
+  if (status === 429 || code === "RATE_LIMITED") {
+    return "Przekroczono limit zapytań. Odczekaj chwilę i spróbuj ponownie.";
+  }
+  if (status === 504 || code === "TIMEOUT") {
+    return "Przekroczono czas oczekiwania na odpowiedź modelu. Spróbuj ponownie.";
+  }
+  return "Nie udało się wygenerować wyjaśnienia. Spróbuj ponownie.";
+}
+
+export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
+  const [term, setTerm] = useState("");
+  const [isDisambiguating, setIsDisambiguating] = useState(false);
+  const [selectedDomainKey, setSelectedDomainKey] = useState<string | null>(null);
+  const [customDomain, setCustomDomain] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [result, setResult] = useState<ResolveConceptSuccessResponse | null>(null);
+
+  const customDomainInputRef = useRef<HTMLInputElement>(null);
+
+  const trimmedTerm = term.trim();
+  const isCustomSelected = selectedDomainKey === CUSTOM_DOMAIN_KEY;
+  const effectiveDomain = isCustomSelected ? customDomain.trim() : (selectedDomainKey ?? "");
+  const canGenerate = trimmedTerm.length > 0 && effectiveDomain.length > 0 && !isLoading;
+
+  function handleStepOneSubmit(event: React.SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (trimmedTerm.length === 0) {
+      return;
+    }
+    setIsDisambiguating(true);
+    setErrorMessage(null);
+  }
+
+  function handleSelectPredefinedDomain(label: string) {
+    setSelectedDomainKey(label);
+    setErrorMessage(null);
+  }
+
+  function handleSelectCustomDomain() {
+    setSelectedDomainKey(CUSTOM_DOMAIN_KEY);
+    setErrorMessage(null);
+    queueMicrotask(() => {
+      customDomainInputRef.current?.focus();
+    });
+  }
+
+  async function resolveConcept(targetTerm: string, targetDomain: string) {
+    setIsLoading(true);
+    setErrorMessage(null);
+
+    try {
+      const response = await fetch("/api/concepts/resolve", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          term: targetTerm,
+          domain: targetDomain,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorPayload = (await response.json().catch(() => null)) as ResolveConceptErrorResponse | null;
+        setErrorMessage(mapErrorMessage(response.status, errorPayload));
+        return;
+      }
+
+      const data = (await response.json()) as ResolveConceptSuccessResponse;
+      setResult(data);
+    } catch {
+      setErrorMessage("Błąd połączenia z serwerem. Sprawdź sieć i spróbuj ponownie.");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  function handleGenerateSubmit(event: React.SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!canGenerate) {
+      return;
+    }
+    void resolveConcept(trimmedTerm, effectiveDomain);
+  }
+
+  function handleRetry() {
+    if (trimmedTerm.length === 0 || effectiveDomain.length === 0 || isLoading) {
+      return;
+    }
+    void resolveConcept(trimmedTerm, effectiveDomain);
+  }
+
+  return (
+    <section className="mx-auto w-full max-w-4xl space-y-6 text-white">
+      <header className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
+            Technika Feynmana
+          </h1>
+          <p className="mt-1 text-sm text-blue-100/75">
+            Wpisz pojęcie i doprecyzuj dziedzinę, aby otrzymać intuicyjne oraz praktyczne wyjaśnienie.
+          </p>
+        </div>
+        {userEmail ? <p className="text-xs text-blue-100/60">Zalogowano jako {userEmail}</p> : null}
+      </header>
+
+      <div className="rounded-2xl border border-white/10 bg-white/10 p-6 backdrop-blur-xl">
+        {/* Step 1: Concept term input */}
+        <form onSubmit={handleStepOneSubmit} className="space-y-3">
+          <label htmlFor="feynman-term-input" className="block text-sm font-medium text-blue-100">
+            Pojęcie do wyjaśnienia
+          </label>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <input
+              id="feynman-term-input"
+              type="text"
+              value={term}
+              onChange={(event) => {
+                setTerm(event.target.value);
+                setErrorMessage(null);
+              }}
+              placeholder="Np. Port, Kontener, Rekurencja..."
+              maxLength={80}
+              disabled={isLoading}
+              className={cn(
+                "h-10 flex-1 rounded-lg border border-white/20 bg-white/10 px-3 text-sm text-white placeholder:text-blue-100/45",
+                "focus:border-blue-300/60 focus:ring-2 focus:ring-blue-400/30 focus:outline-none disabled:opacity-50",
+              )}
+            />
+            <Button
+              type="submit"
+              disabled={trimmedTerm.length === 0 || isLoading}
+              className="h-10 bg-blue-500 text-white hover:bg-blue-400"
+            >
+              Wyjaśnij
+            </Button>
+          </div>
+        </form>
+
+        {/* Step 2: Inline domain disambiguation */}
+        {isDisambiguating ? (
+          <form onSubmit={handleGenerateSubmit} className="mt-6 space-y-4 border-t border-white/10 pt-5">
+            <div>
+              <p className="text-sm font-medium text-blue-100">W jakim kontekście chcesz zrozumieć to pojęcie?</p>
+              <p className="mt-1 text-xs text-blue-100/65">
+                Wybierz jedną z dziedzin lub wpisz własną, aby odblokować generowanie.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Wybór dziedziny">
+              {PREDEFINED_DOMAINS.map((domain) => {
+                const isSelected = selectedDomainKey === domain.label;
+                return (
+                  <button
+                    key={domain.id}
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => {
+                      handleSelectPredefinedDomain(domain.label);
+                    }}
+                    aria-pressed={isSelected}
+                    className={cn(
+                      "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-50",
+                      isSelected
+                        ? "border-blue-300 bg-blue-500/35 text-white"
+                        : "border-white/20 bg-white/5 text-blue-100/85 hover:bg-white/15",
+                    )}
+                  >
+                    {domain.label}
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                disabled={isLoading}
+                onClick={handleSelectCustomDomain}
+                aria-pressed={isCustomSelected}
+                className={cn(
+                  "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-50",
+                  isCustomSelected
+                    ? "border-purple-300 bg-purple-500/35 text-white"
+                    : "border-white/20 bg-white/5 text-blue-100/85 hover:bg-white/15",
+                )}
+              >
+                Inna dziedzina
+              </button>
+            </div>
+
+            {isCustomSelected ? (
+              <div className="space-y-1.5">
+                <label htmlFor="feynman-custom-domain" className="block text-xs font-medium text-blue-100/80">
+                  Własna dziedzina
+                </label>
+                <input
+                  ref={customDomainInputRef}
+                  id="feynman-custom-domain"
+                  type="text"
+                  value={customDomain}
+                  onChange={(event) => {
+                    setCustomDomain(event.target.value);
+                    setErrorMessage(null);
+                  }}
+                  placeholder="Np. Astronomia, Prawo podatkowe..."
+                  maxLength={80}
+                  disabled={isLoading}
+                  className={cn(
+                    "h-10 w-full rounded-lg border border-white/20 bg-white/10 px-3 text-sm text-white placeholder:text-blue-100/45",
+                    "focus:border-purple-300/60 focus:ring-2 focus:ring-purple-400/30 focus:outline-none disabled:opacity-50",
+                  )}
+                />
+              </div>
+            ) : null}
+
+            <div className="flex justify-end">
+              <Button type="submit" disabled={!canGenerate} className="bg-emerald-500 text-white hover:bg-emerald-400">
+                {isLoading ? "Generowanie..." : "Generuj wyjaśnienie"}
+              </Button>
+            </div>
+          </form>
+        ) : null}
+      </div>
+
+      {/* Error banner with retry */}
+      {errorMessage ? (
+        <div
+          role="alert"
+          className="flex flex-col gap-3 rounded-xl border border-red-400/40 bg-red-500/15 p-4 text-sm text-red-100 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <p>{errorMessage}</p>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleRetry}
+            disabled={isLoading}
+            className="border-red-300/40 bg-red-500/20 text-red-50 hover:bg-red-500/30"
+          >
+            Spróbuj ponownie
+          </Button>
+        </div>
+      ) : null}
+
+      {/* Loading skeleton */}
+      {isLoading ? (
+        <div className="space-y-4" aria-busy="true" aria-label="Ładowanie wyjaśnienia">
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="h-44 animate-pulse rounded-2xl border border-white/10 bg-white/10 p-6" />
+            <div className="h-44 animate-pulse rounded-2xl border border-white/10 bg-white/10 p-6" />
+          </div>
+          <div className="h-24 animate-pulse rounded-2xl border border-white/10 bg-white/10 p-6" />
+        </div>
+      ) : null}
+
+      {/* Result view */}
+      {!isLoading && result ? (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-semibold text-white">{result.entry.displayTerm}</h2>
+              <span className="rounded-full border border-blue-300/30 bg-blue-500/20 px-2.5 py-0.5 text-xs text-blue-100">
+                {result.entry.domain}
+              </span>
+            </div>
+            <span className="text-xs text-blue-100/70">
+              {result.telemetry.source === "cache" ? "Z pamięci podręcznej" : "Wygenerowano teraz"} ·{" "}
+              {result.telemetry.latencyMs} ms
+            </span>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <article className="rounded-2xl border border-white/10 bg-white/10 p-6 backdrop-blur-xl">
+              <h3 className="text-sm font-semibold tracking-wide text-blue-200 uppercase">Poziom I — Intuicja</h3>
+              <p className="mt-3 text-sm leading-relaxed text-blue-50/90">{result.entry.level1}</p>
+            </article>
+
+            <article className="rounded-2xl border border-white/10 bg-white/10 p-6 backdrop-blur-xl">
+              <h3 className="text-sm font-semibold tracking-wide text-purple-200 uppercase">
+                Poziom II — Praktyka inżynieryjna
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-blue-50/90">{result.entry.level2}</p>
+            </article>
+          </div>
+
+          <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/10 p-6 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 className="text-sm font-semibold text-blue-100">Pojęcia wstępne</h3>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {result.entry.prerequisites.map((prerequisite) => (
+                  <span
+                    key={prerequisite}
+                    className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-blue-100"
+                  >
+                    {prerequisite}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled
+              className="cursor-not-allowed rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs text-blue-100/45"
+            >
+              Poziom III — Formalizm akademicki (wkrótce)
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </section>
+  );
+}
