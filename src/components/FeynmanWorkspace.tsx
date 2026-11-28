@@ -84,7 +84,11 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
     });
   }
 
-  async function resolveConcept(targetTerm: string, targetDomain: string, options?: { preserveHistory?: boolean }) {
+  async function resolveConcept(
+    targetTerm: string,
+    targetDomain: string,
+    options?: { preserveHistory?: boolean; pushParent?: ResolveConceptSuccessResponse },
+  ) {
     if (!options?.preserveHistory) {
       setNavigationHistory([]);
     }
@@ -113,11 +117,21 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
 
       if (!response.ok) {
         const errorPayload = (await response.json().catch(() => null)) as ResolveConceptErrorResponse | null;
+        if (controller.signal.aborted || resolveAbortRef.current !== controller) {
+          return;
+        }
         setErrorMessage(mapErrorMessage(response.status, errorPayload));
         return;
       }
 
       const data = (await response.json()) as ResolveConceptSuccessResponse;
+      if (controller.signal.aborted || resolveAbortRef.current !== controller) {
+        return;
+      }
+      if (options?.pushParent) {
+        const parent = options.pushParent;
+        setNavigationHistory((prev) => [...prev, parent]);
+      }
       setResult(data);
       setIsLevel3Open(false);
       setIsLevel3Loading(false);
@@ -140,9 +154,11 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
       return;
     }
 
-    setNavigationHistory((prev) => [...prev, result]);
     setTerm(prerequisite);
-    void resolveConcept(prerequisite, result.entry.domain, { preserveHistory: true });
+    void resolveConcept(prerequisite, result.entry.domain, {
+      preserveHistory: true,
+      pushParent: result,
+    });
   }
 
   function handleNavigateBack(targetIndex: number) {
