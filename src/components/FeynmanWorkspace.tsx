@@ -53,6 +53,7 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
   const [level3Telemetry, setLevel3Telemetry] = useState<RegistryTelemetryEvent | null>(null);
 
   const customDomainInputRef = useRef<HTMLInputElement>(null);
+  const level3AbortRef = useRef<AbortController | null>(null);
 
   const trimmedTerm = term.trim();
   const isCustomSelected = selectedDomainKey === CUSTOM_DOMAIN_KEY;
@@ -82,6 +83,8 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
   }
 
   async function resolveConcept(targetTerm: string, targetDomain: string) {
+    level3AbortRef.current?.abort();
+    level3AbortRef.current = null;
     setIsLoading(true);
     setErrorMessage(null);
 
@@ -132,6 +135,10 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
   }
 
   async function fetchLevel3(targetTerm: string, targetDomain: string) {
+    level3AbortRef.current?.abort();
+    const controller = new AbortController();
+    level3AbortRef.current = controller;
+
     setIsLevel3Loading(true);
     setLevel3ErrorMessage(null);
 
@@ -145,22 +152,34 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
           term: targetTerm,
           domain: targetDomain,
         }),
+        signal: controller.signal,
       });
 
       if (!response.ok) {
         const errorPayload = (await response.json().catch(() => null)) as ResolveConceptErrorResponse | null;
         setLevel3ErrorMessage(mapErrorMessage(response.status, errorPayload));
+        setIsLevel3Open(false);
         return;
       }
 
       const data = (await response.json()) as ResolveConceptSuccessResponse;
+      if (controller.signal.aborted) {
+        return;
+      }
       setResult((prev) => (prev ? { ...prev, entry: data.entry } : data));
       setLevel3Telemetry(data.telemetry);
       setIsLevel3Open(true);
-    } catch {
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        return;
+      }
       setLevel3ErrorMessage("Błąd połączenia z serwerem. Sprawdź sieć i spróbuj ponownie.");
+      setIsLevel3Open(false);
     } finally {
-      setIsLevel3Loading(false);
+      if (level3AbortRef.current === controller) {
+        level3AbortRef.current = null;
+        setIsLevel3Loading(false);
+      }
     }
   }
 
