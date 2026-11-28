@@ -82,6 +82,72 @@ export type Database = {
           },
         ];
       };
+      collections: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          name: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          name?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      collection_items: {
+        Row: {
+          id: string;
+          user_id: string;
+          collection_id: string;
+          concept_id: string;
+          display_term: string;
+          domain: string;
+          added_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          collection_id: string;
+          concept_id: string;
+          display_term: string;
+          domain: string;
+          added_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          collection_id?: string;
+          concept_id?: string;
+          display_term?: string;
+          domain?: string;
+          added_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "collection_items_collection_id_fkey";
+            columns: ["collection_id"];
+            isOneToOne: false;
+            referencedRelation: "collections";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "collection_items_concept_id_fkey";
+            columns: ["concept_id"];
+            isOneToOne: false;
+            referencedRelation: "concepts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;
@@ -97,3 +163,11 @@ export type ConceptUpdate = Database["public"]["Tables"]["concepts"]["Update"];
 export type SearchHistoryRow = Database["public"]["Tables"]["search_history"]["Row"];
 export type SearchHistoryInsert = Database["public"]["Tables"]["search_history"]["Insert"];
 export type SearchHistoryUpdate = Database["public"]["Tables"]["search_history"]["Update"];
+
+export type CollectionRow = Database["public"]["Tables"]["collections"]["Row"];
+export type CollectionInsert = Database["public"]["Tables"]["collections"]["Insert"];
+export type CollectionUpdate = Database["public"]["Tables"]["collections"]["Update"];
+
+export type CollectionItemRow = Database["public"]["Tables"]["collection_items"]["Row"];
+export type CollectionItemInsert = Database["public"]["Tables"]["collection_items"]["Insert"];
+export type CollectionItemUpdate = Database["public"]["Tables"]["collection_items"]["Update"];
