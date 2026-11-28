@@ -80,9 +80,9 @@ Implement Slice `S-02` (`lazy-academic-level`) from `context/foundation/roadmap.
 - [x] 1.3 Linting passes: npm run lint
 
 ### Phase 2: Level III API Endpoint
-- [ ] 2.1 Unit tests pass: npm test
-- [ ] 2.2 Type checking passes: npx astro sync && npx astro check
-- [ ] 2.3 Linting passes: npm run lint
+- [x] 2.1 Unit tests pass: npm test
+- [x] 2.2 Type checking passes: npx astro sync && npx astro check
+- [x] 2.3 Linting passes: npm run lint
 
 ### Phase 3: Workspace Level III Tab & Full Verification
 - [ ] 3.1 Full test suite passes: npm test
