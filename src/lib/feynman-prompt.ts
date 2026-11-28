@@ -1,0 +1,45 @@
+import type { ConceptKey } from "./concept-key";
+import type { LlmPromptRequest } from "./llm-gateway";
+
+export interface PredefinedDomain {
+  readonly id: string;
+  readonly label: string;
+}
+
+export const PREDEFINED_DOMAINS: readonly PredefinedDomain[] = [
+  { id: "programowanie-i-it", label: "Programowanie i IT" },
+  { id: "sieci-i-infrastruktura", label: "Sieci i Infrastruktura" },
+  { id: "ai-i-dane", label: "AI i Dane" },
+  { id: "matematyka", label: "Matematyka" },
+  { id: "fizyka", label: "Fizyka" },
+  { id: "chemia-i-biologia", label: "Chemia i Biologia" },
+  { id: "biznes-i-produkt", label: "Biznes i Produkt" },
+] as const;
+
+const FEYNMAN_CORE_TEMPERATURE = 0.2;
+
+const FEYNMAN_SYSTEM_INSTRUCTION = [
+  "Jesteś ekspertem edukacji technicznej i naukowej stosującym technikę Feynmana.",
+  "Wyjaśniaj pojęcia wyłącznie po polsku, precyzyjnie w kontekście wskazanej dziedziny.",
+  "Zwróć wyłącznie poprawny obiekt JSON zgodny ze schematem odpowiedzi.",
+].join(" ");
+
+/**
+ * Builds the Polish Feynman Level I/II + prerequisites prompt for `resolveConcept`.
+ */
+export function buildFeynmanCorePrompt(key: ConceptKey): LlmPromptRequest {
+  const prompt = [
+    `Wyjaśnij pojęcie "${key.displayTerm}" w kontekście dziedziny "${key.domain}".`,
+    "",
+    "Wymagania dotyczące pól odpowiedzi JSON:",
+    "- level1 (Poziom I): Codzienna, obrazowa analogia zrozumiała dla 10-latka, bez żargonu technicznego i skrótów.",
+    "- level2 (Poziom II): Konkretne zastosowanie inżynierskie lub biznesowe oraz opis, jak to działa w praktyce.",
+    "- prerequisites: Tablica od 2 do 4 podstawowych pojęć wstępnych (nazw pojęć), które warto znać przed zrozumieniem tego tematu.",
+  ].join("\n");
+
+  return {
+    systemInstruction: FEYNMAN_SYSTEM_INSTRUCTION,
+    prompt,
+    temperature: FEYNMAN_CORE_TEMPERATURE,
+  };
+}
