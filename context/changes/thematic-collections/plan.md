@@ -74,9 +74,9 @@ Implement Slice `S-05` (`thematic-collections`) from `context/foundation/roadmap
 - [x] 1.3 Linting passes: npm run lint
 
 ### Phase 2: Collections API Endpoints
-- [ ] 2.1 Unit tests pass: npm test
-- [ ] 2.2 Type checking passes: npx astro sync && npx astro check
-- [ ] 2.3 Linting passes: npm run lint
+- [x] 2.1 Unit tests pass: npm test
+- [x] 2.2 Type checking passes: npx astro sync && npx astro check
+- [x] 2.3 Linting passes: npm run lint
 
 ### Phase 3: Collections UI & Full Verification
 - [ ] 3.1 Full test suite passes: npm test
