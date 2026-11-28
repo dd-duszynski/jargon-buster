@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PREDEFINED_DOMAINS } from "@/lib/feynman-prompt";
+import type { CollectionEntry, CollectionItemEntry } from "@/lib/collections";
 import type { ConceptEntry, RegistryTelemetryEvent } from "@/lib/knowledge-registry";
 import type { SearchHistoryEntry } from "@/lib/search-history";
 import { cn } from "@/lib/utils";
@@ -55,11 +56,21 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
   const [level3Telemetry, setLevel3Telemetry] = useState<RegistryTelemetryEvent | null>(null);
   const [historyEntries, setHistoryEntries] = useState<SearchHistoryEntry[]>([]);
   const [isHistoryLoading, setIsHistoryLoading] = useState(true);
+  const [collections, setCollections] = useState<CollectionEntry[]>([]);
+  const [isCollectionsLoading, setIsCollectionsLoading] = useState(true);
+  const [selectedCollectionId, setSelectedCollectionId] = useState("");
+  const [isSavingToCollection, setIsSavingToCollection] = useState(false);
+  const [collectionSaveMessage, setCollectionSaveMessage] = useState<string | null>(null);
+  const [newCollectionName, setNewCollectionName] = useState("");
+  const [isCreatingCollection, setIsCreatingCollection] = useState(false);
+  const [collectionError, setCollectionError] = useState<string | null>(null);
+  const [expandedCollectionIds, setExpandedCollectionIds] = useState<Record<string, boolean>>({});
 
   const customDomainInputRef = useRef<HTMLInputElement>(null);
   const resolveAbortRef = useRef<AbortController | null>(null);
   const level3AbortRef = useRef<AbortController | null>(null);
   const historyAbortRef = useRef<AbortController | null>(null);
+  const collectionsAbortRef = useRef<AbortController | null>(null);
 
   const loadHistory = useCallback(async () => {
     historyAbortRef.current?.abort();
@@ -117,6 +128,38 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
       controller.abort();
       if (historyAbortRef.current === controller) {
         historyAbortRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    collectionsAbortRef.current = controller;
+
+    fetch("/api/collections", { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) {
+          return;
+        }
+        const data = (await response.json()) as { collections?: CollectionEntry[] };
+        if (collectionsAbortRef.current === controller) {
+          setCollections(Array.isArray(data.collections) ? data.collections : []);
+        }
+      })
+      .catch(() => {
+        // Ignore transient network errors when loading collections.
+      })
+      .finally(() => {
+        if (collectionsAbortRef.current === controller) {
+          collectionsAbortRef.current = null;
+          setIsCollectionsLoading(false);
+        }
+      });
+
+    return () => {
+      controller.abort();
+      if (collectionsAbortRef.current === controller) {
+        collectionsAbortRef.current = null;
       }
     };
   }, []);
@@ -262,19 +305,154 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
     void resolveConcept(trimmedTerm, effectiveDomain);
   }
 
-  function handleSelectHistoryEntry(entry: SearchHistoryEntry) {
-    setTerm(entry.displayTerm);
-    const isPredefined = PREDEFINED_DOMAINS.some((domainItem) => domainItem.label === entry.domain);
+  function selectConceptFromSaved(displayTerm: string, domain: string) {
+    setTerm(displayTerm);
+    const isPredefined = PREDEFINED_DOMAINS.some((domainItem) => domainItem.label === domain);
     if (isPredefined) {
-      setSelectedDomainKey(entry.domain);
+      setSelectedDomainKey(domain);
       setCustomDomain("");
     } else {
       setSelectedDomainKey(CUSTOM_DOMAIN_KEY);
-      setCustomDomain(entry.domain);
+      setCustomDomain(domain);
     }
     setIsDisambiguating(true);
     setErrorMessage(null);
-    void resolveConcept(entry.displayTerm, entry.domain);
+    setCollectionSaveMessage(null);
+    void resolveConcept(displayTerm, domain);
+  }
+
+  function handleSelectHistoryEntry(entry: SearchHistoryEntry) {
+    selectConceptFromSaved(entry.displayTerm, entry.domain);
+  }
+
+  const effectiveSelectedCollectionId = collections.some((c) => c.id === selectedCollectionId)
+    ? selectedCollectionId
+    : (collections[0]?.id ?? "");
+
+  async function handleSaveToCollection() {
+    if (!result || !effectiveSelectedCollectionId || isSavingToCollection) {
+      return;
+    }
+
+    setIsSavingToCollection(true);
+    setCollectionSaveMessage(null);
+    try {
+      const response = await fetch(`/api/collections/${effectiveSelectedCollectionId}/items`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          conceptId: result.entry.id,
+          displayTerm: result.entry.displayTerm,
+          domain: result.entry.domain,
+        }),
+      });
+      if (!response.ok) {
+        setCollectionSaveMessage("Nie udało się zapisać pojęcia w kolekcji.");
+        return;
+      }
+      const data = (await response.json()) as { item?: CollectionItemEntry };
+      if (data.item) {
+        const savedItem = data.item;
+        setCollections((prev) =>
+          prev.map((collection) => {
+            if (collection.id !== effectiveSelectedCollectionId) {
+              return collection;
+            }
+            const exists = collection.items.some((item) => item.conceptId === savedItem.conceptId);
+            return exists
+              ? collection
+              : {
+                  ...collection,
+                  items: [savedItem, ...collection.items],
+                };
+          }),
+        );
+      }
+      setCollectionSaveMessage("Zapisano w kolekcji.");
+    } catch {
+      setCollectionSaveMessage("Nie udało się zapisać pojęcia w kolekcji.");
+    } finally {
+      setIsSavingToCollection(false);
+    }
+  }
+
+  async function handleCreateCollection(event: React.SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmedName = newCollectionName.trim();
+    if (!trimmedName || isCreatingCollection) {
+      return;
+    }
+
+    setIsCreatingCollection(true);
+    setCollectionError(null);
+    try {
+      const response = await fetch("/api/collections", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: trimmedName }),
+      });
+      if (!response.ok) {
+        setCollectionError("Nie udało się utworzyć kolekcji.");
+        return;
+      }
+      const data = (await response.json()) as { collection?: CollectionEntry };
+      if (data.collection) {
+        const created = data.collection;
+        setCollections((prev) => [created, ...prev]);
+        setSelectedCollectionId(created.id);
+        setExpandedCollectionIds((prev) => ({ ...prev, [created.id]: true }));
+      }
+      setNewCollectionName("");
+    } catch {
+      setCollectionError("Nie udało się utworzyć kolekcji.");
+    } finally {
+      setIsCreatingCollection(false);
+    }
+  }
+
+  async function handleDeleteCollection(collectionId: string) {
+    try {
+      const response = await fetch(`/api/collections/${collectionId}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        return;
+      }
+      setCollections((prev) => prev.filter((collection) => collection.id !== collectionId));
+    } catch {
+      // Ignore transient network errors when deleting collection.
+    }
+  }
+
+  async function handleDeleteCollectionItem(collectionId: string, conceptId: string) {
+    try {
+      const response = await fetch(
+        `/api/collections/${collectionId}/items?conceptId=${encodeURIComponent(conceptId)}`,
+        { method: "DELETE" },
+      );
+      if (!response.ok) {
+        return;
+      }
+      setCollections((prev) =>
+        prev.map((collection) =>
+          collection.id === collectionId
+            ? {
+                ...collection,
+                items: collection.items.filter((item) => item.conceptId !== conceptId),
+              }
+            : collection,
+        ),
+      );
+    } catch {
+      // Ignore transient network errors when deleting collection item.
+    }
+  }
+
+  function toggleCollectionExpanded(collectionId: string) {
+    setExpandedCollectionIds((prev) => ({
+      ...prev,
+      [collectionId]: !prev[collectionId],
+    }));
   }
 
   async function handleDeleteHistoryEntry(id: string) {
@@ -690,6 +868,43 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
               <p className="mt-3 text-sm leading-relaxed text-blue-50/90">{result.entry.level3}</p>
             </article>
           ) : null}
+
+          <div className="rounded-xl border border-white/15 bg-white/5 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs font-semibold tracking-wide text-blue-200 uppercase">Zapisz w kolekcji</span>
+              {collections.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    aria-label="Wybierz kolekcję"
+                    value={effectiveSelectedCollectionId}
+                    onChange={(event) => {
+                      setSelectedCollectionId(event.target.value);
+                      setCollectionSaveMessage(null);
+                    }}
+                    className="rounded-lg border border-white/20 bg-slate-900/80 px-3 py-1.5 text-xs text-white focus:border-blue-400 focus:outline-none"
+                  >
+                    {collections.map((collection) => (
+                      <option key={collection.id} value={collection.id}>
+                        {collection.name}
+                      </option>
+                    ))}
+                  </select>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => void handleSaveToCollection()}
+                    disabled={isSavingToCollection || !effectiveSelectedCollectionId}
+                    className="bg-blue-600 text-xs text-white hover:bg-blue-500"
+                  >
+                    {isSavingToCollection ? "Zapisywanie..." : "Zapisz"}
+                  </Button>
+                </div>
+              ) : (
+                <span className="text-xs text-blue-100/70">Utwórz kolekcję poniżej, aby zapisać pojęcie.</span>
+              )}
+            </div>
+            {collectionSaveMessage ? <p className="mt-2 text-xs text-blue-100">{collectionSaveMessage}</p> : null}
+          </div>
         </div>
       ) : null}
 
@@ -751,6 +966,122 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
                 </Button>
               </li>
             ))}
+          </ul>
+        )}
+      </section>
+
+      <section
+        aria-label="Moje kolekcje"
+        className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-xl"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-sm font-semibold tracking-wide text-blue-200 uppercase">Moje kolekcje</h2>
+        </div>
+
+        <form onSubmit={(event) => void handleCreateCollection(event)} className="mt-3 flex flex-wrap gap-2">
+          <input
+            type="text"
+            value={newCollectionName}
+            onChange={(event) => {
+              setNewCollectionName(event.target.value);
+            }}
+            placeholder="Nazwa nowej kolekcji..."
+            maxLength={80}
+            aria-label="Nazwa nowej kolekcji"
+            className="min-w-0 flex-1 rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 text-sm text-white placeholder:text-blue-200/60 focus:border-blue-400 focus:outline-none"
+          />
+          <Button
+            type="submit"
+            size="sm"
+            disabled={isCreatingCollection || !newCollectionName.trim()}
+            className="bg-blue-600 text-xs text-white hover:bg-blue-500"
+          >
+            {isCreatingCollection ? "Tworzenie..." : "Utwórz"}
+          </Button>
+        </form>
+
+        {collectionError ? <p className="mt-2 text-xs text-red-200">{collectionError}</p> : null}
+
+        {isCollectionsLoading && collections.length === 0 ? (
+          <p className="mt-3 text-sm text-blue-100/70">Ładowanie kolekcji...</p>
+        ) : collections.length === 0 ? (
+          <p className="mt-3 text-sm text-blue-100/70">Brak utworzonych kolekcji.</p>
+        ) : (
+          <ul className="mt-3 space-y-2">
+            {collections.map((collection) => {
+              const isExpanded = expandedCollectionIds[collection.id];
+              return (
+                <li key={collection.id} className="rounded-xl border border-white/15 bg-white/5 px-3 py-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        toggleCollectionExpanded(collection.id);
+                      }}
+                      aria-expanded={isExpanded}
+                      className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left text-sm font-medium text-white hover:text-blue-100"
+                    >
+                      <span className="truncate">{collection.name}</span>
+                      <span className="shrink-0 rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-xs text-blue-100">
+                        {collection.items.length}
+                      </span>
+                    </button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => void handleDeleteCollection(collection.id)}
+                      aria-label={`Usuń kolekcję ${collection.name}`}
+                      className="h-7 px-2 text-xs text-blue-200/80 hover:bg-white/10 hover:text-red-200"
+                    >
+                      Usuń
+                    </Button>
+                  </div>
+
+                  {isExpanded ? (
+                    collection.items.length === 0 ? (
+                      <p className="mt-2 text-xs text-blue-100/70">Brak zapisanych pojęć w tej kolekcji.</p>
+                    ) : (
+                      <ul className="mt-2 space-y-1.5 border-t border-white/10 pt-2">
+                        {collection.items.map((item) => (
+                          <li
+                            key={item.id}
+                            className="flex items-center justify-between gap-2 rounded-lg bg-white/5 px-2.5 py-1.5"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                selectConceptFromSaved(item.displayTerm, item.domain);
+                              }}
+                              disabled={isLoading}
+                              className={cn(
+                                "flex min-w-0 flex-1 items-center justify-between gap-2 text-left text-xs transition-colors hover:text-white",
+                                isLoading && "cursor-wait opacity-70",
+                              )}
+                            >
+                              <span className="truncate font-medium text-white">{item.displayTerm}</span>
+                              <span className="shrink-0 rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[11px] text-blue-100">
+                                {item.domain}
+                              </span>
+                            </button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => void handleDeleteCollectionItem(collection.id, item.conceptId)}
+                              aria-label={`Usuń ${item.displayTerm} z kolekcji ${collection.name}`}
+                              className="h-6 px-2 text-[11px] text-blue-200/80 hover:bg-white/10 hover:text-red-200"
+                            >
+                              Usuń
+                            </Button>
+                          </li>
+                        ))}
+                      </ul>
+                    )
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>
