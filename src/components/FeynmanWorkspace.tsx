@@ -47,6 +47,10 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [result, setResult] = useState<ResolveConceptSuccessResponse | null>(null);
+  const [isLevel3Open, setIsLevel3Open] = useState(false);
+  const [isLevel3Loading, setIsLevel3Loading] = useState(false);
+  const [level3ErrorMessage, setLevel3ErrorMessage] = useState<string | null>(null);
+  const [level3Telemetry, setLevel3Telemetry] = useState<RegistryTelemetryEvent | null>(null);
 
   const customDomainInputRef = useRef<HTMLInputElement>(null);
 
@@ -101,6 +105,10 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
 
       const data = (await response.json()) as ResolveConceptSuccessResponse;
       setResult(data);
+      setIsLevel3Open(false);
+      setIsLevel3Loading(false);
+      setLevel3ErrorMessage(null);
+      setLevel3Telemetry(null);
     } catch {
       setErrorMessage("Błąd połączenia z serwerem. Sprawdź sieć i spróbuj ponownie.");
     } finally {
@@ -121,6 +129,61 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
       return;
     }
     void resolveConcept(trimmedTerm, effectiveDomain);
+  }
+
+  async function fetchLevel3(targetTerm: string, targetDomain: string) {
+    setIsLevel3Loading(true);
+    setLevel3ErrorMessage(null);
+
+    try {
+      const response = await fetch("/api/concepts/level3", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          term: targetTerm,
+          domain: targetDomain,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorPayload = (await response.json().catch(() => null)) as ResolveConceptErrorResponse | null;
+        setLevel3ErrorMessage(mapErrorMessage(response.status, errorPayload));
+        return;
+      }
+
+      const data = (await response.json()) as ResolveConceptSuccessResponse;
+      setResult((prev) => (prev ? { ...prev, entry: data.entry } : data));
+      setLevel3Telemetry(data.telemetry);
+      setIsLevel3Open(true);
+    } catch {
+      setLevel3ErrorMessage("Błąd połączenia z serwerem. Sprawdź sieć i spróbuj ponownie.");
+    } finally {
+      setIsLevel3Loading(false);
+    }
+  }
+
+  function handleLevel3Click() {
+    if (!result || isLevel3Loading) {
+      return;
+    }
+
+    if (result.entry.level3 !== null) {
+      setIsLevel3Open((prev) => !prev);
+      setLevel3ErrorMessage(null);
+      return;
+    }
+
+    setIsLevel3Open(true);
+    void fetchLevel3(result.entry.displayTerm, result.entry.domain);
+  }
+
+  function handleLevel3Retry() {
+    if (!result || isLevel3Loading) {
+      return;
+    }
+    void fetchLevel3(result.entry.displayTerm, result.entry.domain);
   }
 
   return (
@@ -331,12 +394,69 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
 
             <button
               type="button"
-              disabled
-              className="cursor-not-allowed rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs text-blue-100/45"
+              onClick={handleLevel3Click}
+              disabled={isLevel3Loading}
+              aria-expanded={isLevel3Open}
+              className={cn(
+                "rounded-lg border px-3 py-2 text-xs font-medium transition-colors",
+                isLevel3Open
+                  ? "border-amber-300/60 bg-amber-500/20 text-amber-100"
+                  : "border-white/20 bg-white/10 text-blue-100 hover:bg-white/20",
+                isLevel3Loading && "cursor-wait opacity-70",
+              )}
             >
-              Poziom III — Formalizm akademicki (wkrótce)
+              Poziom III — Formalizm akademicki
             </button>
           </div>
+
+          {isLevel3Loading ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className="rounded-2xl border border-amber-300/25 bg-white/10 p-6 backdrop-blur-xl"
+            >
+              <div className="h-4 w-56 animate-pulse rounded bg-white/20" />
+              <div className="mt-4 space-y-2">
+                <div className="h-3 w-full animate-pulse rounded bg-white/15" />
+                <div className="h-3 w-5/6 animate-pulse rounded bg-white/15" />
+                <div className="h-3 w-2/3 animate-pulse rounded bg-white/15" />
+              </div>
+            </div>
+          ) : null}
+
+          {!isLevel3Loading && level3ErrorMessage ? (
+            <div
+              role="alert"
+              className="flex flex-col gap-3 rounded-xl border border-red-300/40 bg-red-500/15 p-4 text-sm text-red-100 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <p>{level3ErrorMessage}</p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleLevel3Retry}
+                className="border-red-200/40 bg-red-500/20 text-red-50 hover:bg-red-500/30"
+              >
+                Spróbuj ponownie
+              </Button>
+            </div>
+          ) : null}
+
+          {!isLevel3Loading && isLevel3Open && result.entry.level3 !== null ? (
+            <article className="rounded-2xl border border-amber-300/30 bg-white/10 p-6 backdrop-blur-xl">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold tracking-wide text-amber-200 uppercase">
+                  Poziom III — Formalizm akademicki
+                </h3>
+                {level3Telemetry ? (
+                  <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-xs text-blue-100">
+                    {level3Telemetry.source === "cache" ? "Cache" : "LLM"} · {level3Telemetry.latencyMs} ms
+                  </span>
+                ) : null}
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-blue-50/90">{result.entry.level3}</p>
+            </article>
+          ) : null}
         </div>
       ) : null}
     </section>
