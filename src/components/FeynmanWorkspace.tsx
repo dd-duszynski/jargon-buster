@@ -59,32 +59,47 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
   const customDomainInputRef = useRef<HTMLInputElement>(null);
   const resolveAbortRef = useRef<AbortController | null>(null);
   const level3AbortRef = useRef<AbortController | null>(null);
+  const historyAbortRef = useRef<AbortController | null>(null);
 
   const loadHistory = useCallback(async () => {
+    historyAbortRef.current?.abort();
+    const controller = new AbortController();
+    historyAbortRef.current = controller;
+
     setIsHistoryLoading(true);
     try {
-      const response = await fetch("/api/history");
-      if (!response.ok) {
+      const response = await fetch("/api/history", { signal: controller.signal });
+      if (!response.ok || controller.signal.aborted) {
         return;
       }
       const data = (await response.json()) as { entries?: SearchHistoryEntry[] };
-      setHistoryEntries(Array.isArray(data.entries) ? data.entries : []);
-    } catch {
+      if (historyAbortRef.current === controller) {
+        setHistoryEntries(Array.isArray(data.entries) ? data.entries : []);
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        return;
+      }
       // Ignore transient network errors when loading history.
     } finally {
-      setIsHistoryLoading(false);
+      if (historyAbortRef.current === controller) {
+        historyAbortRef.current = null;
+        setIsHistoryLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    fetch("/api/history")
+    const controller = new AbortController();
+    historyAbortRef.current = controller;
+
+    fetch("/api/history", { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) {
           return;
         }
         const data = (await response.json()) as { entries?: SearchHistoryEntry[] };
-        if (!cancelled) {
+        if (historyAbortRef.current === controller) {
           setHistoryEntries(Array.isArray(data.entries) ? data.entries : []);
         }
       })
@@ -92,13 +107,17 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
         // Ignore transient network errors when loading history.
       })
       .finally(() => {
-        if (!cancelled) {
+        if (historyAbortRef.current === controller) {
+          historyAbortRef.current = null;
           setIsHistoryLoading(false);
         }
       });
 
     return () => {
-      cancelled = true;
+      controller.abort();
+      if (historyAbortRef.current === controller) {
+        historyAbortRef.current = null;
+      }
     };
   }, []);
 
