@@ -145,11 +145,11 @@ Document the private data isolation & RLS contract in `AGENTS.md` and run the co
 
 #### Automated
 
-- [x] 2.1 Full test suite passes: npm test
-- [x] 2.2 Type checking passes: npx astro sync && npx astro check
-- [x] 2.3 Linting passes: npm run lint
-- [x] 2.4 Production Worker bundle builds cleanly: npm run build
+- [x] 2.1 Full test suite passes: npm test — 7e3ed03
+- [x] 2.2 Type checking passes: npx astro sync && npx astro check — 7e3ed03
+- [x] 2.3 Linting passes: npm run lint — 7e3ed03
+- [x] 2.4 Production Worker bundle builds cleanly: npm run build — 7e3ed03
 
 #### Manual
 
-- [x] 2.5 Review `AGENTS.md` diff to confirm isolation rules are clear and concise for `S-04` and `S-05`
+- [x] 2.5 Review `AGENTS.md` diff to confirm isolation rules are clear and concise for `S-04` and `S-05` — 7e3ed03

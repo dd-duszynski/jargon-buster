@@ -1,7 +1,7 @@
 ---
 change_id: user-data-isolation-contract
 title: User data isolation contract
-status: implementing
+status: implemented
 created: 2026-11-28
 updated: 2026-11-28
 archived_at: null
