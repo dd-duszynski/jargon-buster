@@ -3,7 +3,7 @@ project: "jargon-buster"
 version: 1
 status: draft
 created: 2026-11-23
-updated: 2026-11-26
+updated: 2026-11-28
 prd_version: 1
 main_goal: speed
 top_blocker: time
@@ -42,8 +42,8 @@ Samoucy i inżynierowie eksplorujący nowe dziedziny zderzają się z hermetyczn
 | ID | Change ID | Outcome (user can …) | Prerequisites | PRD refs | Status |
 | --- | --- | --- | --- | --- | --- |
 | F-01 | knowledge-registry-llm-contract | (foundation) minimalny kontrakt globalnego rejestru wiedzy `(hasło, dziedzina)` i bramki wywołań modelu językowego z limitem czasu oraz pomiarem opóźnień | — | FR-009, NFR: Wydajność i percepcja, NFR: Integralność wiedzy | done |
-| F-02 | user-data-isolation-contract | (foundation) minimalny kontrakt izolacji prywatnych danych użytkownika na poziomie konta i weryfikacja aktywnej sesji dla zasobów prywatnych | — | NFR: Prywatność danych, Access Control | in-progress |
-| S-01 | core-feynman-disambiguation | użytkownik wpisuje pojęcie (również wieloznaczne), wybiera dziedzinę i otrzymuje Poziom I oraz II (natychmiast z globalnego rejestru przy powtórce) | F-01 | US-01, FR-003, FR-004, FR-005, FR-009 | blocked |
+| F-02 | user-data-isolation-contract | (foundation) minimalny kontrakt izolacji prywatnych danych użytkownika na poziomie konta i weryfikacja aktywnej sesji dla zasobów prywatnych | — | NFR: Prywatność danych, Access Control | done |
+| S-01 | core-feynman-disambiguation | użytkownik wpisuje pojęcie (również wieloznaczne), wybiera dziedzinę i otrzymuje Poziom I oraz II (natychmiast z globalnego rejestru przy powtórce) | F-01 | US-01, FR-003, FR-004, FR-005, FR-009 | ready |
 | S-02 | lazy-academic-level | użytkownik jednym kliknięciem zakładki leniwie doczytuje Poziom III (formalizm akademicki) z czytelnym stanem ładowania i zapisem w rejestrze | S-01 | US-01, FR-006, FR-009 | proposed |
 | S-03 | prerequisite-concepts-navigation | użytkownik widzi listę pojęć bazowych („Wymagania wstępne”) i jednym kliknięciem przechodzi do wyjaśnienia wybranego pojęcia podrzędnego | S-01 | US-01, FR-007 | proposed |
 | S-04 | personal-search-history | zalogowany użytkownik przegląda swoją odizolowaną historię wyszukiwań oraz usuwa pojedyncze wpisy lub czyści całą historię | S-01, F-02 | FR-002 | proposed |
@@ -98,7 +98,7 @@ Stan wyjściowy kodu na dzień `2026-11-23` (auto-audyt + potwierdzenie użytkow
 - **Blockers:** Wpięcie produkcyjnych sekretów bazy i uwierzytelniania w środowisku docelowym (wymagane przed weryfikacją na produkcji; nie blokuje prac lokalnych)
 - **Unknowns:** —
 - **Risk:** Wydzielenie minimalnej reguły izolacji danych przed `S-04` i `S-05` zapobiega wyciekom między kontami i pozwala równolegle realizować historię oraz kolekcje po uruchomieniu `S-01`.
-- **Status:** in-progress
+- **Status:** done
 
 ## Slices
 
@@ -110,10 +110,9 @@ Stan wyjściowy kodu na dzień `2026-11-23` (auto-audyt + potwierdzenie użytkow
 - **Prerequisites:** F-01
 - **Parallel with:** F-02, S-06
 - **Blockers:** —
-- **Unknowns:**
-  - Jaki zestaw domyślnych kategorii/dziedzin będzie predefiniowany w kroku ujednoznacznienia (pytanie otwarte nr 1 z PRD)? — Owner: user. Block: yes.
+- **Unknowns:** — (rozstrzygnięte: 7 predefiniowanych kategorii — *Programowanie i IT*, *Sieci i Infrastruktura*, *AI i Dane*, *Matematyka*, *Fizyka*, *Chemia i Biologia*, *Biznes i Produkt* + opcja „Inna dziedzina” z krótkim polem tekstowym).
 - **Risk:** To pierwszy pełny przepływ udowadniający wartość produktu i główny wyróżnik z PRD; odblokowanie listy dziedzin przed planowaniem zapobiega późniejszemu przepisywaniu promptów i kluczy w rejestrze.
-- **Status:** blocked
+- **Status:** ready
 
 ### S-02: Leniwe dociąganie Poziomu III (formalizm akademicki)
 
@@ -135,8 +134,7 @@ Stan wyjściowy kodu na dzień `2026-11-23` (auto-audyt + potwierdzenie użytkow
 - **Prerequisites:** S-01
 - **Parallel with:** S-02, F-02, S-04, S-05, S-06
 - **Blockers:** —
-- **Unknowns:**
-  - Jaka jest maksymalna liczba pojęć bazowych generowanych per hasło (sugestia z PRD: 2–4 pojęcia kluczowe)? — Owner: user. Block: no.
+- **Unknowns:** — (rozstrzygnięte: 2–4 pojęcia bazowe per hasło, zgodnie z PRD).
 - **Risk:** Zależność wyłącznie od `S-01` pozwala dobudować ścieżkę edukacyjną rodzic-dziecko równolegle z Poziomem III bez powiększania zakresu pierwszego plastra.
 - **Status:** proposed
 
@@ -172,8 +170,7 @@ Stan wyjściowy kodu na dzień `2026-11-23` (auto-audyt + potwierdzenie użytkow
 - **Prerequisites:** —
 - **Parallel with:** F-01, F-02, S-01, S-02, S-03, S-04, S-05
 - **Blockers:** Konfiguracja aplikacji OAuth u wybranego zewnętrznego dostawcy tożsamości
-- **Unknowns:**
-  - Którego dostawcę tożsamości OAuth (np. GitHub, Google lub oba) wspieramy w MVP? — Owner: user. Block: no.
+- **Unknowns:** — (rozstrzygnięte: w MVP wspieramy wyłącznie **GitHub OAuth**).
 - **Risk:** Ponieważ logowanie emailem i hasłem już działa w kodzie bazowym, OAuth nie blokuje rdzenia produktu i może zostać domknięte niezależnie w dogodnym momencie.
 - **Status:** ready
 
@@ -183,7 +180,7 @@ Stan wyjściowy kodu na dzień `2026-11-23` (auto-audyt + potwierdzenie użytkow
 | --- | --- | --- | --- | --- |
 | F-01 | knowledge-registry-llm-contract | Fundament: kontrakt globalnego rejestru wiedzy i bramki LLM | yes | Run `/10x-plan knowledge-registry-llm-contract` |
 | F-02 | user-data-isolation-contract | Fundament: kontrakt izolacji prywatnych danych użytkownika | yes | Run `/10x-plan user-data-isolation-contract` |
-| S-01 | core-feynman-disambiguation | Rdzeń Feynmana: ujednoznacznienie, Poziomy I–II i globalny rejestr | no | Zablokowane pytaniem otwartym nr 1 (lista dziedzin) i zależnością od `F-01` |
+| S-01 | core-feynman-disambiguation | Rdzeń Feynmana: ujednoznacznienie, Poziomy I–II i globalny rejestr | yes | `F-01` ukończone, lista dziedzin ustalona — Run `/10x-new core-feynman-disambiguation` |
 | S-02 | lazy-academic-level | Leniwe doczytywanie Poziomu III (formalizm akademicki) | no | Czeka na `S-01` |
 | S-03 | prerequisite-concepts-navigation | Graf pojęć bazowych i nawigacja rodzic-dziecko | no | Czeka na `S-01` |
 | S-04 | personal-search-history | Prywatna historia wyszukiwań z usuwaniem i czyszczeniem | no | Czeka na `S-01` i `F-02` |
@@ -192,8 +189,7 @@ Stan wyjściowy kodu na dzień `2026-11-23` (auto-audyt + potwierdzenie użytkow
 
 ## Open Roadmap Questions
 
-1. **Jaki zestaw domyślnych kategorii/dziedzin będzie predefiniowany w kroku ujednoznacznienia (disambiguation)?** — Owner: user. Block: `S-01`.
-2. **Jaka jest maksymalna liczba pojęć bazowych (prerequisites) generowanych per hasło?** (Sugestia z PRD: 2–4 pojęcia kluczowe.) — Owner: user. Block: `S-03` (nieblokujące — można potwierdzić w `/10x-plan`).
+_Brak otwartych pytań — wszystkie decyzje dla `S-01` (7 kategorii + „Inna dziedzina”), `S-03` (2–4 pojęcia bazowe) i `S-06` (GitHub OAuth) zostały rozstrzygnięte `2026-11-28`._
 
 ## Parked
 
@@ -209,3 +205,4 @@ Stan wyjściowy kodu na dzień `2026-11-23` (auto-audyt + potwierdzenie użytkow
 ## Done
 
 - **F-01: (foundation) minimalny kontrakt globalnego rejestru wiedzy `(hasło, dziedzina)` i bramki wywołań modelu językowego z limitem czasu oraz pomiarem opóźnień** — Archived 2026-11-26 → `context/archive/2026-11-25-knowledge-registry-llm-contract/`. Lesson: —.
+- **F-02: (foundation) minimalny kontrakt izolacji prywatnych danych użytkownika na poziomie konta i weryfikacja aktywnej sesji dla zasobów prywatnych** — Archived 2026-11-28 → `context/archive/2026-11-28-user-data-isolation-contract/`. Lesson: —.
