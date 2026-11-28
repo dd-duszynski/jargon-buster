@@ -55,7 +55,7 @@ Implement Slice `S-06` (`oauth-provider-signin`) from `context/foundation/roadma
 - [x] 1.3 Linting passes: npm run lint
 
 ### Phase 2: Sign-In & Sign-Up UI Integration & Full Verification
-- [ ] 2.1 Full test suite passes: npm test
-- [ ] 2.2 Type checking passes: npx astro sync && npx astro check
-- [ ] 2.3 Linting passes: npm run lint
-- [ ] 2.4 Production Worker bundle builds cleanly: npm run build
+- [x] 2.1 Full test suite passes: npm test
+- [x] 2.2 Type checking passes: npx astro sync && npx astro check
+- [x] 2.3 Linting passes: npm run lint
+- [x] 2.4 Production Worker bundle builds cleanly: npm run build

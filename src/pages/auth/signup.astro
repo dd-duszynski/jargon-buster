@@ -12,6 +12,31 @@ const error = Astro.url.searchParams.get("error");
         Sign up
       </h1>
       <SignUpForm serverError={error} client:load />
+      <div class="my-5 flex items-center gap-3 text-xs text-blue-100/50">
+        <div class="h-px flex-1 bg-white/15" />
+        <span>lub</span>
+        <div class="h-px flex-1 bg-white/15" />
+      </div>
+      <div class="flex flex-col gap-2.5">
+        <form method="POST" action="/api/auth/oauth">
+          <input type="hidden" name="provider" value="google" />
+          <button
+            type="submit"
+            class="w-full cursor-pointer rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/20"
+          >
+            Kontynuuj z Google
+          </button>
+        </form>
+        <form method="POST" action="/api/auth/oauth">
+          <input type="hidden" name="provider" value="github" />
+          <button
+            type="submit"
+            class="w-full cursor-pointer rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/20"
+          >
+            Kontynuuj z GitHub
+          </button>
+        </form>
+      </div>
       <p class="mt-4 text-center text-sm text-blue-100/60">
         Already have an account?{" "}
         <a href="/auth/signin" class="text-purple-300 hover:underline">

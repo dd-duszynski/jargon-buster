@@ -3,6 +3,14 @@ import Layout from "@/layouts/Layout.astro";
 import SignInForm from "@/components/auth/SignInForm";
 
 const error = Astro.url.searchParams.get("error");
+
+const OAUTH_ERROR_MESSAGES: Record<string, string> = {
+  oauth_failed: "Logowanie przez zewnętrznego dostawcę nie powiodło się. Spróbuj ponownie.",
+  missing_code: "Brak kodu autoryzacyjnego od dostawcy. Spróbuj ponownie.",
+  oauth_callback_failed: "Nie udało się dokończyć logowania. Spróbuj ponownie.",
+};
+
+const oauthErrorMessage = error ? OAUTH_ERROR_MESSAGES[error] : undefined;
 ---
 
 <Layout title="Sign in">
@@ -11,7 +19,37 @@ const error = Astro.url.searchParams.get("error");
       <h1 class="mb-6 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-center text-2xl font-bold text-transparent">
         Sign in
       </h1>
+      {oauthErrorMessage && (
+        <div role="alert" class="mb-4 rounded-xl border border-red-400/30 bg-red-500/15 px-4 py-3 text-sm text-red-200">
+          {oauthErrorMessage}
+        </div>
+      )}
       <SignInForm serverError={error} client:load />
+      <div class="my-5 flex items-center gap-3 text-xs text-blue-100/50">
+        <div class="h-px flex-1 bg-white/15" />
+        <span>lub</span>
+        <div class="h-px flex-1 bg-white/15" />
+      </div>
+      <div class="flex flex-col gap-2.5">
+        <form method="POST" action="/api/auth/oauth">
+          <input type="hidden" name="provider" value="google" />
+          <button
+            type="submit"
+            class="w-full cursor-pointer rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/20"
+          >
+            Kontynuuj z Google
+          </button>
+        </form>
+        <form method="POST" action="/api/auth/oauth">
+          <input type="hidden" name="provider" value="github" />
+          <button
+            type="submit"
+            class="w-full cursor-pointer rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/20"
+          >
+            Kontynuuj z GitHub
+          </button>
+        </form>
+      </div>
       <p class="mt-4 text-center text-sm text-blue-100/60">
         Don't have an account?{" "}
         <a href="/auth/signup" class="text-purple-300 hover:underline">
