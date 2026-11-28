@@ -8,8 +8,12 @@ const uuidSchema = z.uuid();
 
 const addItemBodySchema = z.object({
   conceptId: z.uuid(),
-  displayTerm: z.string().trim().min(1, "displayTerm is required."),
-  domain: z.string().trim().min(1, "domain is required."),
+  displayTerm: z
+    .string()
+    .trim()
+    .min(1, "displayTerm is required.")
+    .max(80, "displayTerm must be at most 80 characters."),
+  domain: z.string().trim().min(1, "domain is required.").max(64, "domain must be at most 64 characters."),
 });
 
 export const POST: APIRoute = async (context) => {
