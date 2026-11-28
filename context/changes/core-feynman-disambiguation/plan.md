@@ -168,25 +168,25 @@ Build `FeynmanWorkspace.tsx`, mount it in `/dashboard`, and verify the complete 
 
 #### Automated
 
-- [x] 1.1 Unit tests pass: npm test
-- [x] 1.2 Type checking passes: npx astro sync && npx astro check
-- [x] 1.3 Linting passes: npm run lint
+- [x] 1.1 Unit tests pass: npm test — 4c03ee1
+- [x] 1.2 Type checking passes: npx astro sync && npx astro check — 4c03ee1
+- [x] 1.3 Linting passes: npm run lint — 4c03ee1
 
 #### Manual
 
-- [x] 1.4 None required for Phase 1
+- [x] 1.4 None required for Phase 1 — 4c03ee1
 
 ### Phase 2: Concept Resolution API Endpoint
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass: npm test
-- [ ] 2.2 Type checking passes: npx astro sync && npx astro check
-- [ ] 2.3 Linting passes: npm run lint
+- [x] 2.1 Unit tests pass: npm test
+- [x] 2.2 Type checking passes: npx astro sync && npx astro check
+- [x] 2.3 Linting passes: npm run lint
 
 #### Manual
 
-- [ ] 2.4 None required for Phase 2
+- [x] 2.4 None required for Phase 2
 
 ### Phase 3: Feynman Workspace UI & Full Verification
 
