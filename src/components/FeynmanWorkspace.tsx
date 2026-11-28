@@ -47,12 +47,14 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [result, setResult] = useState<ResolveConceptSuccessResponse | null>(null);
+  const [navigationHistory, setNavigationHistory] = useState<ResolveConceptSuccessResponse[]>([]);
   const [isLevel3Open, setIsLevel3Open] = useState(false);
   const [isLevel3Loading, setIsLevel3Loading] = useState(false);
   const [level3ErrorMessage, setLevel3ErrorMessage] = useState<string | null>(null);
   const [level3Telemetry, setLevel3Telemetry] = useState<RegistryTelemetryEvent | null>(null);
 
   const customDomainInputRef = useRef<HTMLInputElement>(null);
+  const resolveAbortRef = useRef<AbortController | null>(null);
   const level3AbortRef = useRef<AbortController | null>(null);
 
   const trimmedTerm = term.trim();
@@ -82,7 +84,15 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
     });
   }
 
-  async function resolveConcept(targetTerm: string, targetDomain: string) {
+  async function resolveConcept(targetTerm: string, targetDomain: string, options?: { preserveHistory?: boolean }) {
+    if (!options?.preserveHistory) {
+      setNavigationHistory([]);
+    }
+
+    resolveAbortRef.current?.abort();
+    const controller = new AbortController();
+    resolveAbortRef.current = controller;
+
     level3AbortRef.current?.abort();
     level3AbortRef.current = null;
     setIsLoading(true);
@@ -98,6 +108,7 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
           term: targetTerm,
           domain: targetDomain,
         }),
+        signal: controller.signal,
       });
 
       if (!response.ok) {
@@ -112,11 +123,47 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
       setIsLevel3Loading(false);
       setLevel3ErrorMessage(null);
       setLevel3Telemetry(null);
-    } catch {
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") {
+        return;
+      }
       setErrorMessage("Błąd połączenia z serwerem. Sprawdź sieć i spróbuj ponownie.");
     } finally {
-      setIsLoading(false);
+      if (resolveAbortRef.current === controller) {
+        setIsLoading(false);
+      }
     }
+  }
+
+  function handlePrerequisiteClick(prerequisite: string) {
+    if (!result || isLoading) {
+      return;
+    }
+
+    setNavigationHistory((prev) => [...prev, result]);
+    setTerm(prerequisite);
+    void resolveConcept(prerequisite, result.entry.domain, { preserveHistory: true });
+  }
+
+  function handleNavigateBack(targetIndex: number) {
+    const targetResult = navigationHistory.at(targetIndex);
+    if (!targetResult) {
+      return;
+    }
+
+    resolveAbortRef.current?.abort();
+    resolveAbortRef.current = null;
+    level3AbortRef.current?.abort();
+    level3AbortRef.current = null;
+
+    setNavigationHistory((prev) => prev.slice(0, targetIndex));
+    setResult(targetResult);
+    setTerm(targetResult.entry.displayTerm);
+    setErrorMessage(null);
+    setIsLevel3Open(false);
+    setIsLevel3Loading(false);
+    setLevel3ErrorMessage(null);
+    setLevel3Telemetry(null);
   }
 
   function handleGenerateSubmit(event: React.SyntheticEvent<HTMLFormElement>) {
@@ -369,6 +416,42 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
       {/* Result view */}
       {!isLoading && result ? (
         <div className="space-y-4">
+          {navigationHistory.length > 0 ? (
+            <nav
+              aria-label="Historia pojęć"
+              className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-blue-100/80"
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  handleNavigateBack(navigationHistory.length - 1);
+                }}
+                className="rounded-md border border-white/20 bg-white/10 px-2.5 py-1 font-medium text-white transition-colors hover:bg-white/20"
+              >
+                ← Wróć
+              </button>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {navigationHistory.map((item, index) => (
+                  <span key={`${item.entry.id}-${index}`} className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleNavigateBack(index);
+                      }}
+                      className="rounded px-1.5 py-0.5 text-blue-200 transition-colors hover:bg-white/10 hover:text-white"
+                    >
+                      {item.entry.displayTerm}
+                    </button>
+                    <span aria-hidden="true" className="text-blue-100/40">
+                      /
+                    </span>
+                  </span>
+                ))}
+                <span className="font-medium text-white">{result.entry.displayTerm}</span>
+              </div>
+            </nav>
+          ) : null}
+
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-semibold text-white">{result.entry.displayTerm}</h2>
@@ -401,12 +484,19 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
               <h3 className="text-sm font-semibold text-blue-100">Pojęcia wstępne</h3>
               <div className="mt-2 flex flex-wrap gap-2">
                 {result.entry.prerequisites.map((prerequisite) => (
-                  <span
+                  <button
                     key={prerequisite}
-                    className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-blue-100"
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => {
+                      handlePrerequisiteClick(prerequisite);
+                    }}
+                    className={cn(
+                      "rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-blue-100 transition-colors hover:border-blue-300/50 hover:bg-blue-500/20 hover:text-white",
+                    )}
                   >
                     {prerequisite}
-                  </span>
+                  </button>
                 ))}
               </div>
             </div>
