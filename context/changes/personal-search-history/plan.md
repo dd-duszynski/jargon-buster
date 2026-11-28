@@ -86,9 +86,9 @@ Implement Slice `S-04` (`personal-search-history`) from `context/foundation/road
 - [x] 1.3 Linting passes: npm run lint
 
 ### Phase 2: History API Endpoints & Resolve Recording
-- [ ] 2.1 Unit tests pass: npm test
-- [ ] 2.2 Type checking passes: npx astro sync && npx astro check
-- [ ] 2.3 Linting passes: npm run lint
+- [x] 2.1 Unit tests pass: npm test
+- [x] 2.2 Type checking passes: npx astro sync && npx astro check
+- [x] 2.3 Linting passes: npm run lint
 
 ### Phase 3: History Panel UI & Full Verification
 - [ ] 3.1 Full test suite passes: npm test

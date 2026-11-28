@@ -9,6 +9,7 @@ import {
   type KnowledgeRegistryErrorCode,
 } from "@/lib/knowledge-registry";
 import { createGeminiGateway, LlmGatewayError, type LlmGatewayErrorCode } from "@/lib/llm-gateway";
+import { recordSearchHistory } from "@/lib/search-history";
 import { createAdminClient } from "@/lib/supabase";
 
 const resolveConceptBodySchema = z.object({
@@ -75,6 +76,17 @@ export const POST: APIRoute = async (context) => {
       domain: parsed.data.domain,
       buildPrompt: buildFeynmanCorePrompt,
     });
+
+    try {
+      await recordSearchHistory(guard.session.supabase, {
+        userId: guard.session.user.id,
+        conceptId: result.entry.id,
+        displayTerm: result.entry.displayTerm,
+        domain: result.entry.domain,
+      });
+    } catch {
+      // Search history recording is best-effort and must not block concept resolution.
+    }
 
     return Response.json(
       {
