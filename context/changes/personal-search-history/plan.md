@@ -91,8 +91,8 @@ Implement Slice `S-04` (`personal-search-history`) from `context/foundation/road
 - [x] 2.3 Linting passes: npm run lint
 
 ### Phase 3: History Panel UI & Full Verification
-- [ ] 3.1 Full test suite passes: npm test
-- [ ] 3.2 Type checking passes: npx astro sync && npx astro check
-- [ ] 3.3 Linting passes: npm run lint
-- [ ] 3.4 Production Worker bundle builds cleanly: npm run build
+- [x] 3.1 Full test suite passes: npm test
+- [x] 3.2 Type checking passes: npx astro sync && npx astro check
+- [x] 3.3 Linting passes: npm run lint
+- [x] 3.4 Production Worker bundle builds cleanly: npm run build
 - [ ] 3.5 Manual verification on `/dashboard`

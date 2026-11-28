@@ -1,7 +1,8 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PREDEFINED_DOMAINS } from "@/lib/feynman-prompt";
 import type { ConceptEntry, RegistryTelemetryEvent } from "@/lib/knowledge-registry";
+import type { SearchHistoryEntry } from "@/lib/search-history";
 import { cn } from "@/lib/utils";
 
 interface ResolveConceptSuccessResponse {
@@ -52,10 +53,54 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
   const [isLevel3Loading, setIsLevel3Loading] = useState(false);
   const [level3ErrorMessage, setLevel3ErrorMessage] = useState<string | null>(null);
   const [level3Telemetry, setLevel3Telemetry] = useState<RegistryTelemetryEvent | null>(null);
+  const [historyEntries, setHistoryEntries] = useState<SearchHistoryEntry[]>([]);
+  const [isHistoryLoading, setIsHistoryLoading] = useState(true);
 
   const customDomainInputRef = useRef<HTMLInputElement>(null);
   const resolveAbortRef = useRef<AbortController | null>(null);
   const level3AbortRef = useRef<AbortController | null>(null);
+
+  const loadHistory = useCallback(async () => {
+    setIsHistoryLoading(true);
+    try {
+      const response = await fetch("/api/history");
+      if (!response.ok) {
+        return;
+      }
+      const data = (await response.json()) as { entries?: SearchHistoryEntry[] };
+      setHistoryEntries(Array.isArray(data.entries) ? data.entries : []);
+    } catch {
+      // Ignore transient network errors when loading history.
+    } finally {
+      setIsHistoryLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/history")
+      .then(async (response) => {
+        if (!response.ok) {
+          return;
+        }
+        const data = (await response.json()) as { entries?: SearchHistoryEntry[] };
+        if (!cancelled) {
+          setHistoryEntries(Array.isArray(data.entries) ? data.entries : []);
+        }
+      })
+      .catch(() => {
+        // Ignore transient network errors when loading history.
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsHistoryLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const trimmedTerm = term.trim();
   const isCustomSelected = selectedDomainKey === CUSTOM_DOMAIN_KEY;
@@ -137,6 +182,7 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
       setIsLevel3Loading(false);
       setLevel3ErrorMessage(null);
       setLevel3Telemetry(null);
+      void loadHistory();
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") {
         return;
@@ -195,6 +241,49 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
       return;
     }
     void resolveConcept(trimmedTerm, effectiveDomain);
+  }
+
+  function handleSelectHistoryEntry(entry: SearchHistoryEntry) {
+    setTerm(entry.displayTerm);
+    const isPredefined = PREDEFINED_DOMAINS.some((domainItem) => domainItem.label === entry.domain);
+    if (isPredefined) {
+      setSelectedDomainKey(entry.domain);
+      setCustomDomain("");
+    } else {
+      setSelectedDomainKey(CUSTOM_DOMAIN_KEY);
+      setCustomDomain(entry.domain);
+    }
+    setIsDisambiguating(true);
+    setErrorMessage(null);
+    void resolveConcept(entry.displayTerm, entry.domain);
+  }
+
+  async function handleDeleteHistoryEntry(id: string) {
+    try {
+      const response = await fetch(`/api/history/${id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        return;
+      }
+      setHistoryEntries((prev) => prev.filter((entry) => entry.id !== id));
+    } catch {
+      // Ignore transient network errors when deleting history entry.
+    }
+  }
+
+  async function handleClearHistory() {
+    try {
+      const response = await fetch("/api/history", {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        return;
+      }
+      setHistoryEntries([]);
+    } catch {
+      // Ignore transient network errors when clearing history.
+    }
   }
 
   async function fetchLevel3(targetTerm: string, targetDomain: string) {
@@ -584,6 +673,68 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
           ) : null}
         </div>
       ) : null}
+
+      <section
+        aria-label="Historia wyszukiwań"
+        className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-xl"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-sm font-semibold tracking-wide text-blue-200 uppercase">Historia wyszukiwań</h2>
+          {historyEntries.length > 0 ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void handleClearHistory()}
+              className="border-white/20 bg-white/10 text-xs text-blue-100 hover:bg-white/20"
+            >
+              Wyczyść historię
+            </Button>
+          ) : null}
+        </div>
+
+        {isHistoryLoading && historyEntries.length === 0 ? (
+          <p className="mt-3 text-sm text-blue-100/70">Ładowanie historii...</p>
+        ) : historyEntries.length === 0 ? (
+          <p className="mt-3 text-sm text-blue-100/70">Brak zapisanych wyszukiwań.</p>
+        ) : (
+          <ul className="mt-3 space-y-2">
+            {historyEntries.map((entry) => (
+              <li
+                key={entry.id}
+                className="flex items-center justify-between gap-3 rounded-xl border border-white/15 bg-white/5 px-3 py-2"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleSelectHistoryEntry(entry);
+                  }}
+                  disabled={isLoading}
+                  className={cn(
+                    "flex min-w-0 flex-1 items-center justify-between gap-2 text-left text-sm transition-colors hover:text-white",
+                    isLoading && "cursor-wait opacity-70",
+                  )}
+                >
+                  <span className="truncate font-medium text-white">{entry.displayTerm}</span>
+                  <span className="shrink-0 rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-xs text-blue-100">
+                    {entry.domain}
+                  </span>
+                </button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => void handleDeleteHistoryEntry(entry.id)}
+                  aria-label={`Usuń ${entry.displayTerm} z historii`}
+                  className="h-7 px-2 text-xs text-blue-200/80 hover:bg-white/10 hover:text-red-200"
+                >
+                  Usuń
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </section>
   );
 }
