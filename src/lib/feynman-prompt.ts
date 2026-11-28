@@ -43,3 +43,21 @@ export function buildFeynmanCorePrompt(key: ConceptKey): LlmPromptRequest {
     temperature: FEYNMAN_CORE_TEMPERATURE,
   };
 }
+
+/**
+ * Builds the Polish Feynman Level III (academic formalism) prompt for `resolveConceptLevel3`.
+ */
+export function buildFeynmanLevel3Prompt(key: ConceptKey): LlmPromptRequest {
+  const prompt = [
+    `Wyjaśnij pojęcie "${key.displayTerm}" w kontekście dziedziny "${key.domain}" na poziomie akademickim.`,
+    "",
+    "Wymagania dotyczące pola odpowiedzi JSON:",
+    "- level3 (Poziom III): Rygorystyczne, formalne wyjaśnienie akademickie zawierające ścisłą terminologię, definicje formalne, mechanizmy lub modele teoretyczne, ograniczenia oraz niuanse właściwe dla danej dziedziny.",
+  ].join("\n");
+
+  return {
+    systemInstruction: FEYNMAN_SYSTEM_INSTRUCTION,
+    prompt,
+    temperature: FEYNMAN_CORE_TEMPERATURE,
+  };
+}

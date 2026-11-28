@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { buildConceptKey } from "./concept-key";
-import { buildFeynmanCorePrompt, PREDEFINED_DOMAINS, type PredefinedDomain } from "./feynman-prompt";
+import {
+  buildFeynmanCorePrompt,
+  buildFeynmanLevel3Prompt,
+  PREDEFINED_DOMAINS,
+  type PredefinedDomain,
+} from "./feynman-prompt";
 
 describe("PREDEFINED_DOMAINS", () => {
   it("contains all 7 canonical domains with non-empty ids and labels", () => {
@@ -40,5 +45,22 @@ describe("buildFeynmanCorePrompt", () => {
     expect(request.prompt).toContain("level2");
     expect(request.prompt).toContain("prerequisites");
     expect(request.prompt).toContain("2 do 4");
+  });
+});
+
+describe("buildFeynmanLevel3Prompt", () => {
+  it("returns a Polish academic-level prompt with temperature 0.2, term, domain, and level3 formalism instructions", () => {
+    const key = buildConceptKey("Indeksowanie B-drzew", "Programowanie i IT");
+    const request = buildFeynmanLevel3Prompt(key);
+
+    expect(request.temperature).toBe(0.2);
+    expect(request.systemInstruction).toBeDefined();
+    expect(request.systemInstruction).toContain("Feynmana");
+
+    expect(request.prompt).toContain(key.displayTerm);
+    expect(request.prompt).toContain(key.domain);
+    expect(request.prompt).toContain("level3");
+    expect(request.prompt).toContain("akademickie");
+    expect(request.prompt).toContain("formalne");
   });
 });
