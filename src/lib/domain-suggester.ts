@@ -4,7 +4,7 @@ import { DEFAULT_GEMINI_MODEL } from "@/lib/llm-gateway";
 
 const GEMINI_API_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 const DEFAULT_SUGGEST_TIMEOUT_MS = 3000;
-const MAX_SUGGESTED_DOMAINS = 6;
+const MAX_SUGGESTED_DOMAINS = 4;
 
 const suggestedDomainsSchema = z.object({
   domains: z.array(z.string().trim().min(1).max(64)).min(1).max(8),
@@ -30,7 +30,7 @@ export interface SuggestDomainsOptions {
 
 function buildSuggestDomainsPrompt(term: string): string {
   return [
-    `Podaj od 4 do 6 zwięzłych, odrębnych polskich nazw dziedzin wiedzy lub kontekstów użycia najbardziej trafnych dla pojęcia: "${term.trim()}".`,
+    `Podaj od 2 do maksymalnie 4 zwięzłych, odrębnych polskich nazw dziedzin wiedzy lub kontekstów użycia najbardziej trafnych dla pojęcia: "${term.trim()}". Jeśli pojęcie jest jednoznaczne, podaj tylko 2 najbardziej trafne dziedziny.`,
     "Każda nazwa dziedziny powinna być krótka (1-3 słowa), po polsku, bez numeracji i bez powtórzeń.",
     "Zwróć wyłącznie obiekt JSON zgodny ze schematem.",
   ].join(" ");

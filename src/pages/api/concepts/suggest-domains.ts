@@ -46,7 +46,7 @@ export const POST: APIRoute = async (context) => {
     const domains = await suggestDomainsForTerm(parsed.data.term);
     return Response.json({ domains, source: "llm" }, { status: 200 });
   } catch {
-    const fallbackDomains = PREDEFINED_DOMAINS.map((domain) => domain.label);
+    const fallbackDomains = PREDEFINED_DOMAINS.slice(0, 4).map((domain) => domain.label);
     return Response.json({ domains: fallbackDomains, source: "fallback" }, { status: 200 });
   }
 };

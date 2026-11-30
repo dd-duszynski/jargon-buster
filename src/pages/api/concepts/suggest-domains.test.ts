@@ -100,7 +100,7 @@ describe("POST /api/concepts/suggest-domains", () => {
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({
-      domains: PREDEFINED_DOMAINS.map((domain) => domain.label),
+      domains: PREDEFINED_DOMAINS.slice(0, 4).map((domain) => domain.label),
       source: "fallback",
     });
   });

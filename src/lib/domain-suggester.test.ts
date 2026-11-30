@@ -37,7 +37,7 @@ describe("suggestDomainsForTerm", () => {
 
     const result = await suggestDomainsForTerm("homeostaza", { fetchImpl: fetchMock });
 
-    expect(result).toEqual(["Medycyna", "Biologia", "Chemia", "Fizyka", "Psychologia", "Ekologia"]);
+    expect(result).toEqual(["Medycyna", "Biologia", "Chemia", "Fizyka"]);
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0];

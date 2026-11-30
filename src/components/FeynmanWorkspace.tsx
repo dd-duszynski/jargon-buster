@@ -53,6 +53,8 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [result, setResult] = useState<ResolveConceptSuccessResponse | null>(null);
   const [navigationHistory, setNavigationHistory] = useState<ResolveConceptSuccessResponse[]>([]);
+  const [isLevel1Open, setIsLevel1Open] = useState(true);
+  const [isLevel2Open, setIsLevel2Open] = useState(true);
   const [isLevel3Open, setIsLevel3Open] = useState(false);
   const [isLevel3Loading, setIsLevel3Loading] = useState(false);
   const [level3ErrorMessage, setLevel3ErrorMessage] = useState<string | null>(null);
@@ -285,6 +287,8 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
         setNavigationHistory((prev) => [...prev, parent]);
       }
       setResult(data);
+      setIsLevel1Open(true);
+      setIsLevel2Open(true);
       setIsLevel3Open(false);
       setIsLevel3Loading(false);
       setLevel3ErrorMessage(null);
@@ -329,6 +333,8 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
     setResult(targetResult);
     setTerm(targetResult.entry.displayTerm);
     setErrorMessage(null);
+    setIsLevel1Open(true);
+    setIsLevel2Open(true);
     setIsLevel3Open(false);
     setIsLevel3Loading(false);
     setLevel3ErrorMessage(null);
@@ -682,10 +688,10 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
                         }}
                         aria-pressed={isSelected}
                         className={cn(
-                          "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-50",
+                          "cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
                           isSelected
                             ? "border-blue-300 bg-blue-500/35 text-white"
-                            : "border-white/20 bg-white/5 text-blue-100/85 hover:bg-white/15",
+                            : "border-white/20 bg-white/5 text-blue-100/85 hover:border-blue-300/70 hover:bg-blue-500/25 hover:text-white",
                         )}
                       >
                         {domainLabel}
@@ -699,10 +705,10 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
                 onClick={handleSelectCustomDomain}
                 aria-pressed={isCustomSelected}
                 className={cn(
-                  "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-50",
+                  "cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
                   isCustomSelected
                     ? "border-purple-300 bg-purple-500/35 text-white"
-                    : "border-white/20 bg-white/5 text-blue-100/85 hover:bg-white/15",
+                    : "border-white/20 bg-white/5 text-blue-100/85 hover:border-blue-300/70 hover:bg-blue-500/25 hover:text-white",
                 )}
               >
                 Inna dziedzina
@@ -825,58 +831,86 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
             </span>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="space-y-4">
             <article className="rounded-2xl border border-white/10 bg-white/10 p-6 backdrop-blur-xl">
-              <h3 className="text-sm font-semibold tracking-wide text-blue-200 uppercase">Poziom I — Intuicja</h3>
-              <p className="mt-3 text-sm leading-relaxed text-blue-50/90">{result.entry.level1}</p>
+              <button
+                type="button"
+                aria-expanded={isLevel1Open}
+                onClick={() => {
+                  setIsLevel1Open((prev) => !prev);
+                }}
+                className="flex w-full cursor-pointer items-center justify-between gap-2 text-left"
+              >
+                <h3 className="text-sm font-semibold tracking-wide text-blue-200 uppercase">Poziom I — Intuicja</h3>
+                <span aria-hidden="true" className="text-xs text-blue-200/80">
+                  {isLevel1Open ? "▾" : "▸"}
+                </span>
+              </button>
+              {isLevel1Open ? (
+                <p className="mt-3 text-sm leading-relaxed text-blue-50/90">{result.entry.level1}</p>
+              ) : null}
             </article>
 
             <article className="rounded-2xl border border-white/10 bg-white/10 p-6 backdrop-blur-xl">
-              <h3 className="text-sm font-semibold tracking-wide text-purple-200 uppercase">
-                Poziom II — Praktyka inżynieryjna
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-blue-50/90">{result.entry.level2}</p>
+              <button
+                type="button"
+                aria-expanded={isLevel2Open}
+                onClick={() => {
+                  setIsLevel2Open((prev) => !prev);
+                }}
+                className="flex w-full cursor-pointer items-center justify-between gap-2 text-left"
+              >
+                <h3 className="text-sm font-semibold tracking-wide text-purple-200 uppercase">
+                  Poziom II — Praktyka inżynieryjna
+                </h3>
+                <span aria-hidden="true" className="text-xs text-purple-200/80">
+                  {isLevel2Open ? "▾" : "▸"}
+                </span>
+              </button>
+              {isLevel2Open ? (
+                <>
+                  <p className="mt-3 text-sm leading-relaxed text-blue-50/90">{result.entry.level2}</p>
+                  {result.entry.prerequisites.length > 0 ? (
+                    <div className="mt-4 border-t border-white/10 pt-4">
+                      <p className="text-xs font-medium text-blue-100/80">Rozszerz temat — powiązane pojęcia:</p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {result.entry.prerequisites.map((prerequisite) => (
+                          <button
+                            key={prerequisite}
+                            type="button"
+                            disabled={isLoading}
+                            onClick={() => {
+                              handlePrerequisiteClick(prerequisite);
+                            }}
+                            className="cursor-pointer rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-blue-100 transition-colors hover:border-blue-300/70 hover:bg-blue-500/25 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {prerequisite}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+                </>
+              ) : null}
             </article>
           </div>
 
-          <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/10 p-6 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
+          {result.entry.level3 === null ? (
             <div>
-              <h3 className="text-sm font-semibold text-blue-100">Pojęcia wstępne</h3>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {result.entry.prerequisites.map((prerequisite) => (
-                  <button
-                    key={prerequisite}
-                    type="button"
-                    disabled={isLoading}
-                    onClick={() => {
-                      handlePrerequisiteClick(prerequisite);
-                    }}
-                    className={cn(
-                      "rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-blue-100 transition-colors hover:border-blue-300/50 hover:bg-blue-500/20 hover:text-white",
-                    )}
-                  >
-                    {prerequisite}
-                  </button>
-                ))}
-              </div>
+              <button
+                type="button"
+                onClick={handleLevel3Click}
+                disabled={isLevel3Loading}
+                aria-expanded={isLevel3Open}
+                className={cn(
+                  "cursor-pointer rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs font-medium text-blue-100 transition-colors hover:border-amber-300/60 hover:bg-amber-500/20 hover:text-amber-100",
+                  isLevel3Loading && "cursor-wait opacity-70",
+                )}
+              >
+                Poziom III — Formalizm akademicki
+              </button>
             </div>
-
-            <button
-              type="button"
-              onClick={handleLevel3Click}
-              disabled={isLevel3Loading}
-              aria-expanded={isLevel3Open}
-              className={cn(
-                "rounded-lg border px-3 py-2 text-xs font-medium transition-colors",
-                isLevel3Open
-                  ? "border-amber-300/60 bg-amber-500/20 text-amber-100"
-                  : "border-white/20 bg-white/10 text-blue-100 hover:bg-white/20",
-                isLevel3Loading && "cursor-wait opacity-70",
-              )}
-            >
-              Poziom III — Formalizm akademicki
-            </button>
-          </div>
+          ) : null}
 
           {isLevel3Loading ? (
             <div
@@ -911,19 +945,55 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
             </div>
           ) : null}
 
-          {!isLevel3Loading && isLevel3Open && result.entry.level3 !== null ? (
+          {!isLevel3Loading && result.entry.level3 !== null ? (
             <article className="rounded-2xl border border-amber-300/30 bg-white/10 p-6 backdrop-blur-xl">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold tracking-wide text-amber-200 uppercase">
-                  Poziom III — Formalizm akademicki
-                </h3>
-                {level3Telemetry ? (
-                  <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-xs text-blue-100">
-                    {level3Telemetry.source === "cache" ? "Cache" : "LLM"} · {level3Telemetry.latencyMs} ms
-                  </span>
-                ) : null}
-              </div>
-              <p className="mt-3 text-sm leading-relaxed text-blue-50/90">{result.entry.level3}</p>
+              <button
+                type="button"
+                aria-expanded={isLevel3Open}
+                onClick={() => {
+                  setIsLevel3Open((prev) => !prev);
+                }}
+                className="flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 text-left"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-sm font-semibold tracking-wide text-amber-200 uppercase">
+                    Poziom III — Formalizm akademicki
+                  </h3>
+                  {level3Telemetry ? (
+                    <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-xs text-blue-100">
+                      {level3Telemetry.source === "cache" ? "Cache" : "LLM"} · {level3Telemetry.latencyMs} ms
+                    </span>
+                  ) : null}
+                </div>
+                <span aria-hidden="true" className="text-xs text-amber-200/80">
+                  {isLevel3Open ? "▾" : "▸"}
+                </span>
+              </button>
+              {isLevel3Open ? (
+                <>
+                  <p className="mt-3 text-sm leading-relaxed text-blue-50/90">{result.entry.level3}</p>
+                  {result.entry.prerequisites.length > 0 ? (
+                    <div className="mt-4 border-t border-amber-300/20 pt-4">
+                      <p className="text-xs font-medium text-amber-100/80">Rozszerz temat — powiązane pojęcia:</p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {result.entry.prerequisites.map((prerequisite) => (
+                          <button
+                            key={prerequisite}
+                            type="button"
+                            disabled={isLoading}
+                            onClick={() => {
+                              handlePrerequisiteClick(prerequisite);
+                            }}
+                            className="cursor-pointer rounded-full border border-amber-300/30 bg-amber-500/10 px-3 py-1 text-xs text-amber-100 transition-colors hover:border-amber-300/70 hover:bg-amber-500/25 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {prerequisite}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+                </>
+              ) : null}
             </article>
           ) : null}
 
