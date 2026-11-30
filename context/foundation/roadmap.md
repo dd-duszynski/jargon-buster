@@ -43,7 +43,7 @@ Samoucy i inżynierowie eksplorujący nowe dziedziny zderzają się z hermetyczn
 | --- | --- | --- | --- | --- | --- |
 | F-01 | knowledge-registry-llm-contract | (foundation) minimalny kontrakt globalnego rejestru wiedzy `(hasło, dziedzina)` i bramki wywołań modelu językowego z limitem czasu oraz pomiarem opóźnień | — | FR-009, NFR: Wydajność i percepcja, NFR: Integralność wiedzy | done |
 | F-02 | user-data-isolation-contract | (foundation) minimalny kontrakt izolacji prywatnych danych użytkownika na poziomie konta i weryfikacja aktywnej sesji dla zasobów prywatnych | — | NFR: Prywatność danych, Access Control | done |
-| S-01 | core-feynman-disambiguation | użytkownik wpisuje pojęcie (również wieloznaczne), wybiera dziedzinę i otrzymuje Poziom I oraz II (natychmiast z globalnego rejestru przy powtórce) | F-01 | US-01, FR-003, FR-004, FR-005, FR-009 | ready |
+| S-01 | core-feynman-disambiguation | użytkownik wpisuje pojęcie (również wieloznaczne), wybiera dziedzinę i otrzymuje Poziom I oraz II (natychmiast z globalnego rejestru przy powtórce) | F-01 | US-01, FR-003, FR-004, FR-005, FR-009 | in-progress |
 | S-02 | lazy-academic-level | użytkownik jednym kliknięciem zakładki leniwie doczytuje Poziom III (formalizm akademicki) z czytelnym stanem ładowania i zapisem w rejestrze | S-01 | US-01, FR-006, FR-009 | proposed |
 | S-03 | prerequisite-concepts-navigation | użytkownik widzi listę pojęć bazowych („Wymagania wstępne”) i jednym kliknięciem przechodzi do wyjaśnienia wybranego pojęcia podrzędnego | S-01 | US-01, FR-007 | proposed |
 | S-04 | personal-search-history | zalogowany użytkownik przegląda swoją odizolowaną historię wyszukiwań oraz usuwa pojedyncze wpisy lub czyści całą historię | S-01, F-02 | FR-002 | proposed |
@@ -112,7 +112,7 @@ Stan wyjściowy kodu na dzień `2026-11-23` (auto-audyt + potwierdzenie użytkow
 - **Blockers:** —
 - **Unknowns:** — (rozstrzygnięte: 7 predefiniowanych kategorii — *Programowanie i IT*, *Sieci i Infrastruktura*, *AI i Dane*, *Matematyka*, *Fizyka*, *Chemia i Biologia*, *Biznes i Produkt* + opcja „Inna dziedzina” z krótkim polem tekstowym).
 - **Risk:** To pierwszy pełny przepływ udowadniający wartość produktu i główny wyróżnik z PRD; odblokowanie listy dziedzin przed planowaniem zapobiega późniejszemu przepisywaniu promptów i kluczy w rejestrze.
-- **Status:** ready
+- **Status:** done
 
 ### S-02: Leniwe dociąganie Poziomu III (formalizm akademicki)
 
@@ -124,7 +124,7 @@ Stan wyjściowy kodu na dzień `2026-11-23` (auto-audyt + potwierdzenie użytkow
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Rozdzielenie Poziomu III od `S-01` utrzymuje szybkie pierwsze wyświetlenie Poziomów I i II (`< 3 s p95`) i pozwala domknąć rygor akademicki w osobnym, małym kroku.
-- **Status:** proposed
+- **Status:** done
 
 ### S-03: Graf pojęć bazowych i nawigacja rodzic-dziecko
 
@@ -136,7 +136,7 @@ Stan wyjściowy kodu na dzień `2026-11-23` (auto-audyt + potwierdzenie użytkow
 - **Blockers:** —
 - **Unknowns:** — (rozstrzygnięte: 2–4 pojęcia bazowe per hasło, zgodnie z PRD).
 - **Risk:** Zależność wyłącznie od `S-01` pozwala dobudować ścieżkę edukacyjną rodzic-dziecko równolegle z Poziomem III bez powiększania zakresu pierwszego plastra.
-- **Status:** proposed
+- **Status:** done
 
 ### S-04: Prywatna historia wyszukiwań z usuwaniem wpisów
 
@@ -148,7 +148,7 @@ Stan wyjściowy kodu na dzień `2026-11-23` (auto-audyt + potwierdzenie użytkow
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Oparcie historii o `F-02` gwarantuje trwałe usuwanie rekordów i pełną prywatność profilu bez opóźniania dostarczenia rdzenia `S-01`.
-- **Status:** proposed
+- **Status:** done
 
 ### S-05: Zapisywanie pojęć w autorskich kolekcjach tematycznych
 
@@ -160,7 +160,7 @@ Stan wyjściowy kodu na dzień `2026-11-23` (auto-audyt + potwierdzenie użytkow
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Zachowanie płaskiej struktury kolekcji bez zagnieżdżania minimalizuje narzut prac przy ograniczeniu `time` i pozwala prowadzić ten plaster równolegle z historią `S-04`.
-- **Status:** proposed
+- **Status:** done
 
 ### S-06: Logowanie przez zewnętrznego dostawcę tożsamości (OAuth)
 
@@ -172,7 +172,31 @@ Stan wyjściowy kodu na dzień `2026-11-23` (auto-audyt + potwierdzenie użytkow
 - **Blockers:** Konfiguracja aplikacji OAuth u wybranego zewnętrznego dostawcy tożsamości
 - **Unknowns:** — (rozstrzygnięte: w MVP wspieramy wyłącznie **GitHub OAuth**).
 - **Risk:** Ponieważ logowanie emailem i hasłem już działa w kodzie bazowym, OAuth nie blokuje rdzenia produktu i może zostać domknięte niezależnie w dogodnym momencie.
-- **Status:** ready
+- **Status:** done
+
+### S-07: Dynamiczne propozycje dziedzin przez LLM
+
+- **Outcome:** po wpisaniu pojęcia LLM dynamicznie proponuje 4–6 najbardziej prawdopodobnych dziedzin dla tego konkretnego terminu zamiast sztywnej listy 7 kategorii (z zachowaniem opcji „Inna dziedzina”).
+- **Change ID:** dynamic-domain-suggestions
+- **PRD refs:** US-01, FR-003
+- **Prerequisites:** S-01
+- **Parallel with:** S-08
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** Dodatkowe wywołanie LLM na etapie dezambiguacji powinno być szybkie (`< 1.5 s`, niski `maxOutputTokens` i `thinkingBudget: 0`), z łagodnym fallbackiem do listy domyślnej przy błędzie.
+- **Status:** done
+
+### S-08: Efektowna strona główna z drzewem myśli z Historii wyszukiwań
+
+- **Outcome:** strona główna (`/`) zastępuje szablon *10x Astro Starter* efektowną wizualizacją drzewa myśli (Mind Tree) generowaną na podstawie prywatnej „Historii wyszukiwań” zalogowanego użytkownika (lub przykładowym drzewem dla gości z CTA do logowania).
+- **Change ID:** landing-mind-tree-home
+- **PRD refs:** FR-002, US-01
+- **Prerequisites:** S-04
+- **Parallel with:** S-07
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** Utrzymanie czystego podziału SSR + wyspa React bez naruszenia izolacji `F-02` (dane historii wyłącznie dla zalogowanej sesji).
+- **Status:** done
 
 ## Backlog Handoff
 
@@ -186,6 +210,8 @@ Stan wyjściowy kodu na dzień `2026-11-23` (auto-audyt + potwierdzenie użytkow
 | S-04 | personal-search-history | Prywatna historia wyszukiwań z usuwaniem i czyszczeniem | no | Czeka na `S-01` i `F-02` |
 | S-05 | flat-topic-collections | Zapisywanie pojęć w jednopoziomowych kolekcjach tematycznych | no | Czeka na `S-01` i `F-02` |
 | S-06 | oauth-provider-signin | Logowanie i rejestracja przez zewnętrznego dostawcę OAuth | yes | Run `/10x-plan oauth-provider-signin` |
+| S-07 | dynamic-domain-suggestions | Dynamiczne propozycje dziedzin przez LLM | yes | Run `/10x-new-plan dynamic-domain-suggestions` |
+| S-08 | landing-mind-tree-home | Efektowna strona główna z drzewem myśli z Historii wyszukiwań | yes | Run `/10x-new-plan landing-mind-tree-home` |
 
 ## Open Roadmap Questions
 

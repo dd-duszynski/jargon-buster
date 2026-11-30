@@ -1,8 +1,123 @@
 ---
-import Welcome from "@/components/Welcome.astro";
 import Layout from "@/layouts/Layout.astro";
+import { MindTreeCanvas, type MindTreeEntry } from "@/components/MindTreeCanvas";
+import { listSearchHistory } from "@/lib/search-history";
+import { createClient } from "@/lib/supabase";
+
+const SAMPLE_ENTRIES: MindTreeEntry[] = [
+  { id: "sample-1", displayTerm: "Port", domain: "Sieci i Infrastruktura" },
+  { id: "sample-2", displayTerm: "RAG", domain: "AI i Dane" },
+  { id: "sample-3", displayTerm: "Closure", domain: "Programowanie i IT" },
+  { id: "sample-4", displayTerm: "Entropia", domain: "Fizyka" },
+  { id: "sample-5", displayTerm: "Awacs", domain: "Lotnictwo i Wojskowość" },
+  { id: "sample-6", displayTerm: "CAP Theorem", domain: "Systemy Rozproszone" },
+];
+
+const { user } = Astro.locals;
+const localsWithSupabase = Astro.locals as {
+  supabase?: ReturnType<typeof createClient>;
+};
+const supabase = localsWithSupabase.supabase ?? createClient(Astro.request.headers, Astro.cookies);
+
+let userEntries: MindTreeEntry[] = [];
+
+if (user && supabase) {
+  try {
+    const history = await listSearchHistory(supabase, user.id, 18);
+    userEntries = history.map((entry) => ({
+      id: entry.id,
+      displayTerm: entry.displayTerm,
+      domain: entry.domain,
+    }));
+  } catch {
+    userEntries = [];
+  }
+}
+
+const isSample = userEntries.length === 0;
+const treeEntries = isSample ? SAMPLE_ENTRIES : userEntries;
 ---
 
-<Layout>
-  <Welcome />
+<Layout title="Jargon Buster — Zrozum trudne pojęcia na trzech poziomach">
+  <main class="bg-cosmic min-h-screen px-4 py-10 text-white sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-6xl">
+      <header class="mb-10 flex flex-wrap items-center justify-between gap-4">
+        <a href="/" class="flex items-center gap-2.5 text-lg font-bold tracking-tight text-white">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-indigo-400/40 bg-indigo-500/25 text-sm text-indigo-200">
+            JB
+          </span>
+          <span>Jargon Buster</span>
+        </a>
+
+        <nav class="flex items-center gap-3">
+          {user ? (
+            <a
+              href="/dashboard"
+              class="rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-400"
+            >
+              Otwórz przestrzeń Feynmana
+            </a>
+          ) : (
+            <>
+              <a
+                href="/auth/signin"
+                class="rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-white/20"
+              >
+                Zaloguj się
+              </a>
+              <a
+                href="/auth/signup"
+                class="rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-400"
+              >
+                Załóż konto
+              </a>
+            </>
+          )}
+        </nav>
+      </header>
+
+      <section class="grid items-center gap-10 lg:grid-cols-12">
+        <div class="space-y-6 lg:col-span-5">
+          <span class="inline-flex items-center rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3 py-1 text-xs font-medium text-indigo-200">
+            Technika Feynmana w praktyce
+          </span>
+          <h1 class="text-4xl font-bold tracking-tight text-white sm:text-5xl">Rozbij żargon na proste pojęcia</h1>
+          <p class="text-base leading-relaxed text-slate-300 sm:text-lg">
+            Wpisz dowolne pojęcie z IT, nauki lub biznesu i zobacz je na trzech poziomach głębokości: od intuicyjnej
+            analogii, przez konkretny mechanizm, aż po precyzyjną definicję techniczną.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            {user ? (
+              <a
+                href="/dashboard"
+                class="rounded-xl bg-indigo-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition-colors hover:bg-indigo-400"
+              >
+                Otwórz przestrzeń Feynmana
+              </a>
+            ) : (
+              <>
+                <a
+                  href="/auth/signin"
+                  class="rounded-xl bg-indigo-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition-colors hover:bg-indigo-400"
+                >
+                  Zaloguj się
+                </a>
+                <a
+                  href="/auth/signup"
+                  class="rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+                >
+                  Załóż konto
+                </a>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <MindTreeCanvas client:load entries={treeEntries} isSample={isSample} />
+        </div>
+      </section>
+    </div>
+  </main>
 </Layout>
