@@ -2,7 +2,7 @@ import { GEMINI_API_KEY, GEMINI_MODEL, GEMINI_TIMEOUT_MS } from "astro:env/serve
 import { z, type ZodType } from "astro/zod";
 
 export const LLM_SLA_THRESHOLD_MS = 3000;
-export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+export const DEFAULT_GEMINI_MODEL = "gemini-3-flash-preview";
 export const DEFAULT_GEMINI_TIMEOUT_MS = 8000;
 export const DEFAULT_GEMINI_TEMPERATURE = 0.2;
 

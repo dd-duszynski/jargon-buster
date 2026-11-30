@@ -82,6 +82,7 @@ async function captureGatewayError(promise: Promise<unknown>): Promise<LlmGatewa
 describe("Gemini LLM gateway", () => {
   beforeEach(() => {
     resetAstroEnvStub();
+    setAstroEnvStub({ GEMINI_MODEL: DEFAULT_GEMINI_MODEL });
   });
 
   it("fails fast with UNCONFIGURED and zero fetch calls when GEMINI_API_KEY is missing", async () => {
@@ -128,7 +129,8 @@ describe("Gemini LLM gateway", () => {
     expect(fetchSpy).toHaveBeenCalledTimes(1);
 
     const [capturedUrl, capturedInit] = fetchSpy.mock.calls[0];
-    const expectedUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+    const expectedUrl =
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent";
     expect(capturedUrl).toBe(expectedUrl);
     expect(capturedUrl).not.toContain("secret-ai-studio-key");
     expect(capturedUrl).not.toContain("key=");

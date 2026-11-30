@@ -23,6 +23,7 @@ export interface FeynmanWorkspaceProps {
 }
 
 const CUSTOM_DOMAIN_KEY = "__custom__";
+const DEFAULT_DOMAINS = PREDEFINED_DOMAINS.map((domain) => domain.label);
 
 function mapErrorMessage(status: number, payload: ResolveConceptErrorResponse | null): string {
   const code = payload?.error?.code;
@@ -44,6 +45,8 @@ function mapErrorMessage(status: number, payload: ResolveConceptErrorResponse | 
 export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
   const [term, setTerm] = useState("");
   const [isDisambiguating, setIsDisambiguating] = useState(false);
+  const [suggestedDomains, setSuggestedDomains] = useState<string[]>(DEFAULT_DOMAINS);
+  const [isSuggestingDomains, setIsSuggestingDomains] = useState(false);
   const [selectedDomainKey, setSelectedDomainKey] = useState<string | null>(null);
   const [customDomain, setCustomDomain] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -67,6 +70,7 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
   const [expandedCollectionIds, setExpandedCollectionIds] = useState<Record<string, boolean>>({});
 
   const customDomainInputRef = useRef<HTMLInputElement>(null);
+  const suggestAbortRef = useRef<AbortController | null>(null);
   const resolveAbortRef = useRef<AbortController | null>(null);
   const level3AbortRef = useRef<AbortController | null>(null);
   const historyAbortRef = useRef<AbortController | null>(null);
@@ -174,8 +178,49 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
     if (trimmedTerm.length === 0) {
       return;
     }
+
     setIsDisambiguating(true);
+    setSelectedDomainKey(null);
+    setCustomDomain("");
     setErrorMessage(null);
+
+    suggestAbortRef.current?.abort();
+    const controller = new AbortController();
+    suggestAbortRef.current = controller;
+    setIsSuggestingDomains(true);
+
+    void fetch("/api/concepts/suggest-domains", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ term: trimmedTerm }),
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok || controller.signal.aborted) {
+          if (!controller.signal.aborted) {
+            setSuggestedDomains(DEFAULT_DOMAINS);
+          }
+          return;
+        }
+        const data = (await response.json()) as { domains?: string[] };
+        if (suggestAbortRef.current === controller) {
+          setSuggestedDomains(Array.isArray(data.domains) && data.domains.length > 0 ? data.domains : DEFAULT_DOMAINS);
+        }
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+        if (suggestAbortRef.current === controller) {
+          setSuggestedDomains(DEFAULT_DOMAINS);
+        }
+      })
+      .finally(() => {
+        if (suggestAbortRef.current === controller) {
+          suggestAbortRef.current = null;
+          setIsSuggestingDomains(false);
+        }
+      });
   }
 
   function handleSelectPredefinedDomain(label: string) {
@@ -611,29 +656,42 @@ export function FeynmanWorkspace({ userEmail }: FeynmanWorkspaceProps) {
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Wybór dziedziny">
-              {PREDEFINED_DOMAINS.map((domain) => {
-                const isSelected = selectedDomainKey === domain.label;
-                return (
-                  <button
-                    key={domain.id}
-                    type="button"
-                    disabled={isLoading}
-                    onClick={() => {
-                      handleSelectPredefinedDomain(domain.label);
-                    }}
-                    aria-pressed={isSelected}
-                    className={cn(
-                      "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-50",
-                      isSelected
-                        ? "border-blue-300 bg-blue-500/35 text-white"
-                        : "border-white/20 bg-white/5 text-blue-100/85 hover:bg-white/15",
-                    )}
-                  >
-                    {domain.label}
-                  </button>
-                );
-              })}
+            <div
+              className="flex flex-wrap gap-2"
+              role="group"
+              aria-label="Wybór dziedziny"
+              aria-busy={isSuggestingDomains}
+            >
+              {isSuggestingDomains
+                ? Array.from({ length: 4 }, (_, index) => (
+                    <span
+                      key={`domain-skeleton-${index}`}
+                      aria-hidden="true"
+                      className="h-7 w-24 animate-pulse rounded-full border border-white/15 bg-white/10"
+                    />
+                  ))
+                : suggestedDomains.map((domainLabel) => {
+                    const isSelected = selectedDomainKey === domainLabel;
+                    return (
+                      <button
+                        key={domainLabel}
+                        type="button"
+                        disabled={isLoading}
+                        onClick={() => {
+                          handleSelectPredefinedDomain(domainLabel);
+                        }}
+                        aria-pressed={isSelected}
+                        className={cn(
+                          "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-50",
+                          isSelected
+                            ? "border-blue-300 bg-blue-500/35 text-white"
+                            : "border-white/20 bg-white/5 text-blue-100/85 hover:bg-white/15",
+                        )}
+                      >
+                        {domainLabel}
+                      </button>
+                    );
+                  })}
 
               <button
                 type="button"
