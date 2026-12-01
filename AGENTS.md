@@ -11,8 +11,11 @@
   - `@src/lib/concept-key.ts` — `normalizeTerm()`, `normalizeDomain()`, `buildConceptKey()`, `ConceptValidationError` (NFC/Polish-locale normalization, `<= 80` chars, `<= 6` words).
   - `@src/lib/llm-gateway.ts` — `createGeminiGateway()`, `LLM_SLA_THRESHOLD_MS` (`3000`), `LlmGatewayError` (`x-goog-api-key` header, `thinkingBudget: 0`, `responseSchema` + `astro/zod` validation, `AbortSignal.timeout`, zero retries).
   - `@src/lib/knowledge-registry.ts` — `createKnowledgeRegistry()`, `CACHE_SLA_THRESHOLD_MS` (`500`), `KnowledgeRegistryError` (`getCachedConcept`, race-safe `ON CONFLICT DO NOTHING` `resolveConcept`, lazy `level_3` backfill `resolveConceptLevel3`, SLA telemetry).
-- **UI & styling**: Never use Next.js directives such as `"use client"` in React islands. Merge Tailwind classes via `cn()` from `@/lib/utils`; never concatenate class strings manually.
-- **shadcn/ui**: Components live in `src/components/ui/` (`new-york` style, `@components.json`); add new ones with `npx shadcn@latest add [name]`.
+- **UI & styling**:
+  - Never use Next.js directives such as `"use client"` in React islands. Merge Tailwind classes via `cn()` from `@/lib/utils`; never concatenate class strings manually.
+  - **Design-system contract**: Semantic OKLCH tokens live in `@src/styles/global.css` (`:root`, `.dark`, `@theme inline`), and `@src/layouts/Layout.astro` activates `.dark` polarity on `<html>`. Never use literal colors (`#hex`, `rgb()`, raw Tailwind palette classes) or arbitrary values (`w-[...]`, `text-[...]`) in views or components — always reference semantic tokens (`bg-background`, `text-foreground`, `bg-card`, `text-primary`, `bg-cosmic`, `text-warning`, `text-success`, `text-destructive`, etc.).
+  - **Shared primitives**: Always check `src/components/ui/` (`new-york` style, `@components.json`) before creating new UI primitives; add missing `shadcn/ui` primitives with `npx shadcn@latest add [name]`.
+  - **Verification**: Interactive primitives and states are showcased on `/kitchen-sink` and must cover the 7-state matrix (default, hover, focus-visible, active, disabled, loading, error/empty).
 - **Helpers**: Place shared helpers in `src/lib/`.
 
 ## Commands

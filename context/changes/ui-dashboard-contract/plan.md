@@ -211,22 +211,22 @@ Surface silent API failures (`history`, `collections`, delete mutations) via des
 
 #### Automated
 
-- [x] 1.1 Install missing primitives in src/components/ui/ (card, input, label, badge, alert, skeleton, select)
-- [x] 1.2 Verify no "use client" directives in src/components/ui/*.tsx
-- [x] 1.3 Run npx astro sync && npx astro check
-- [x] 1.4 Run npm test
+- [x] 1.1 Install missing primitives in src/components/ui/ (card, input, label, badge, alert, skeleton, select) — c6858a7
+- [x] 1.2 Verify no "use client" directives in src/components/ui/*.tsx — c6858a7
+- [x] 1.3 Run npx astro sync && npx astro check — c6858a7
+- [x] 1.4 Run npm test — c6858a7
 
 #### Manual
 
-- [x] 1.5 Inspect generated src/components/ui/* components for semantic token usage
+- [x] 1.5 Inspect generated src/components/ui/* components for semantic token usage — c6858a7
 
 ### Phase 2: Token Values & Dark Polarity
 
 #### Automated
 
-- [ ] 2.1 Run npx astro sync && npx astro check
-- [ ] 2.2 Run npm run build
-- [ ] 2.3 Run npm run lint
+- [x] 2.1 Run npx astro sync && npx astro check
+- [x] 2.2 Run npm run build
+- [x] 2.3 Run npm run lint
 
 #### Manual
 
