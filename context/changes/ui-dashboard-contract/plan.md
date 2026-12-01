@@ -230,8 +230,8 @@ Surface silent API failures (`history`, `collections`, delete mutations) via des
 
 #### Manual
 
-- [x] 2.4 Verify AGENTS.md contains UI contract rules outside 10x-cli managed markers
-- [x] 2.5 Verify src/styles/global.css defines .dark values, publishes via @theme inline, and bg-cosmic has no raw hexes
+- [x] 2.4 Verify AGENTS.md contains UI contract rules outside 10x-cli managed markers — 97d4420
+- [x] 2.5 Verify src/styles/global.css defines .dark values, publishes via @theme inline, and bg-cosmic has no raw hexes — 97d4420
 
 ### Phase 3: `/dashboard` View Contract, Split & `?term=` Flow
 
@@ -244,19 +244,19 @@ Surface silent API failures (`history`, `collections`, delete mutations) via des
 
 #### Manual
 
-- [x] 3.5 Verify MindTreeCanvas concept click navigates to /dashboard?term=... and loads Step 2 domain chips
-- [x] 3.6 Verify /dashboard dark cosmic styling and outline button hover contrast
+- [x] 3.5 Verify MindTreeCanvas concept click navigates to /dashboard?term=... and loads Step 2 domain chips — 97d4420
+- [x] 3.6 Verify /dashboard dark cosmic styling and outline button hover contrast — 97d4420
 
 ### Phase 4: 7-State Matrix, Error Surfacing & Visual Gate
 
 #### Automated
 
-- [x] 4.1 Run hardcoded-value scan across dashboard and kitchen-sink files (0 hits)
-- [x] 4.2 Run npx astro sync && npx astro check
-- [x] 4.3 Run npm test && npm run build
-- [x] 4.4 Run npm run lint
+- [x] 4.1 Run hardcoded-value scan across dashboard and kitchen-sink files (0 hits) — 97d4420
+- [x] 4.2 Run npx astro sync && npx astro check — 97d4420
+- [x] 4.3 Run npm test && npm run build — 97d4420
+- [x] 4.4 Run npm run lint — 97d4420
 
 #### Manual
 
-- [x] 4.5 Verify all 7 states (default, hover, focus-visible, disabled, error, empty, loading) on /kitchen-sink
-- [x] 4.6 Capture and review desktop and mobile (390x844) screenshots of /kitchen-sink and /dashboard
+- [x] 4.5 Verify all 7 states (default, hover, focus-visible, disabled, error, empty, loading) on /kitchen-sink — 97d4420
+- [x] 4.6 Capture and review desktop and mobile (390x844) screenshots of /kitchen-sink and /dashboard — 97d4420
