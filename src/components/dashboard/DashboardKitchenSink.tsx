@@ -210,19 +210,24 @@ export function DashboardKitchenSink() {
           />
         </StateSection>
 
-        {/* 2. Hover */}
+        {/* 2. Hover & Active */}
         <StateSection
-          label="hover"
-          title="2. Stan najazdu (Hover)"
-          description="Podgląd stylów hover dla przycisków, chipów dziedzin, Poziomu III i akcji usuwania."
+          label="hover / active"
+          title="2. Stan najazdu i aktywności (Hover & Active)"
+          description="Podgląd stylów hover oraz active (wciśnięcie / zaznaczenie) dla przycisków, chipów dziedzin, Poziomu III i akcji usuwania."
         >
           <Card className="border-border bg-card/80 backdrop-blur-xl">
             <CardHeader>
-              <CardTitle className="text-primary text-sm tracking-wide uppercase">Kontrolki w stanie hover</CardTitle>
+              <CardTitle className="text-primary text-sm tracking-wide uppercase">
+                Kontrolki w stanie hover i active
+              </CardTitle>
             </CardHeader>
             <CardContent className="flex flex-wrap items-center gap-3">
               <Button type="button" className="bg-primary/90">
                 Wyjaśnij (hover)
+              </Button>
+              <Button type="button" className="bg-primary/80 ring-ring/50 ring-2">
+                Wyjaśnij (active)
               </Button>
               <Button
                 type="button"
@@ -231,6 +236,9 @@ export function DashboardKitchenSink() {
                 className="bg-accent text-accent-foreground rounded-full"
               >
                 Informatyka (hover)
+              </Button>
+              <Button type="button" variant="default" size="sm" aria-pressed={true} className="rounded-full">
+                Informatyka (active)
               </Button>
               <Button
                 type="button"

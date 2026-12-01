@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export interface MindTreeEntry {
@@ -96,19 +98,19 @@ export function MindTreeCanvas({ entries, isSample = false, className }: MindTre
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-3xl border border-white/15 bg-slate-950/60 p-4 shadow-2xl backdrop-blur-xl sm:p-6",
+        "border-border bg-card/80 relative overflow-hidden rounded-3xl border p-4 shadow-2xl backdrop-blur-xl sm:p-6",
         className,
       )}
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-medium text-indigo-200/80">
-          <span className="inline-block h-2 w-2 rounded-full bg-indigo-400 shadow-[0_0_8px_rgba(129,140,248,0.9)]" />
+        <div className="text-muted-foreground flex items-center gap-2 text-xs font-medium">
+          <span className="bg-primary inline-block h-2 w-2 rounded-full shadow-sm" />
           <span>Interaktywne drzewo pojęć</span>
         </div>
         {isSample && (
-          <span className="rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3 py-1 text-xs font-medium text-indigo-200">
+          <Badge variant="secondary" className="rounded-full px-3 py-1 text-xs font-medium">
             Przykładowe drzewo myśli — zaloguj się, aby zobaczyć własne
-          </span>
+          </Badge>
         )}
       </div>
 
@@ -121,8 +123,8 @@ export function MindTreeCanvas({ entries, isSample = false, className }: MindTre
         >
           <defs>
             <radialGradient id="mindtree-hub-glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="rgba(129, 140, 248, 0.45)" />
-              <stop offset="100%" stopColor="rgba(15, 23, 42, 0)" />
+              <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.35} />
+              <stop offset="100%" stopColor="var(--background)" stopOpacity={0} />
             </radialGradient>
             <filter id="mindtree-glow" x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="3.5" result="blur" />
@@ -141,7 +143,8 @@ export function MindTreeCanvas({ entries, isSample = false, className }: MindTre
               <path
                 d={buildCurvedPath(CENTER_X, CENTER_Y, domainNode.x, domainNode.y)}
                 fill="none"
-                stroke="rgba(129, 140, 248, 0.45)"
+                stroke="var(--primary)"
+                strokeOpacity={0.45}
                 strokeWidth={2}
                 filter="url(#mindtree-glow)"
               />
@@ -152,7 +155,8 @@ export function MindTreeCanvas({ entries, isSample = false, className }: MindTre
                     key={`leaf-path-${entry.id}`}
                     d={buildCurvedPath(domainNode.x, domainNode.y, x, y)}
                     fill="none"
-                    stroke={isActive ? "rgba(56, 189, 248, 0.9)" : "rgba(148, 163, 184, 0.35)"}
+                    stroke={isActive ? "var(--primary)" : "var(--muted-foreground)"}
+                    strokeOpacity={isActive ? 0.9 : 0.35}
                     strokeWidth={isActive ? 2.25 : 1.25}
                     className="transition-all duration-200"
                   />
@@ -170,11 +174,13 @@ export function MindTreeCanvas({ entries, isSample = false, className }: MindTre
                 width={136}
                 height={36}
                 rx={18}
-                fill="rgba(30, 41, 59, 0.88)"
-                stroke="rgba(129, 140, 248, 0.55)"
+                fill="var(--secondary)"
+                fillOpacity={0.9}
+                stroke="var(--primary)"
+                strokeOpacity={0.55}
                 strokeWidth={1.25}
               />
-              <text x={0} y={4} textAnchor="middle" fill="#e0e7ff" fontSize={11} fontWeight={600}>
+              <text x={0} y={4} textAnchor="middle" fill="var(--secondary-foreground)" fontSize={11} fontWeight={600}>
                 {domainNode.domain.length > 19 ? `${domainNode.domain.slice(0, 18)}…` : domainNode.domain}
               </text>
             </g>
@@ -200,7 +206,7 @@ export function MindTreeCanvas({ entries, isSample = false, className }: MindTre
                   onClick={() => {
                     setSelectedEntry(entry);
                   }}
-                  className="cursor-pointer"
+                  className="group cursor-pointer focus-visible:outline-none"
                   role="button"
                   tabIndex={0}
                   aria-label={`Pojęcie ${entry.displayTerm} w dziedzinie ${entry.domain}`}
@@ -217,16 +223,17 @@ export function MindTreeCanvas({ entries, isSample = false, className }: MindTre
                     width={108}
                     height={30}
                     rx={15}
-                    fill={isHighlighted ? "rgba(56, 189, 248, 0.24)" : "rgba(15, 23, 42, 0.85)"}
-                    stroke={isHighlighted ? "rgba(56, 189, 248, 0.95)" : "rgba(255, 255, 255, 0.2)"}
+                    fill={isHighlighted ? "var(--accent)" : "var(--card)"}
+                    fillOpacity={0.92}
+                    stroke={isHighlighted ? "var(--primary)" : "var(--border)"}
                     strokeWidth={isHighlighted ? 1.75 : 1}
-                    className="transition-all duration-200"
+                    className="transition-all duration-200 group-focus-visible:stroke-[var(--ring)] group-focus-visible:stroke-2"
                   />
                   <text
                     x={0}
                     y={4}
                     textAnchor="middle"
-                    fill={isHighlighted ? "#f0f9ff" : "#cbd5e1"}
+                    fill={isHighlighted ? "var(--accent-foreground)" : "var(--muted-foreground)"}
                     fontSize={11}
                     fontWeight={isHighlighted ? 600 : 500}
                   >
@@ -241,15 +248,17 @@ export function MindTreeCanvas({ entries, isSample = false, className }: MindTre
           <g transform={`translate(${CENTER_X}, ${CENTER_Y})`}>
             <circle
               r={54}
-              fill="rgba(15, 23, 42, 0.95)"
-              stroke="rgba(129, 140, 248, 0.85)"
+              fill="var(--card)"
+              fillOpacity={0.95}
+              stroke="var(--primary)"
+              strokeOpacity={0.85}
               strokeWidth={2}
               filter="url(#mindtree-glow)"
             />
-            <text x={0} y={-5} textAnchor="middle" fill="#ffffff" fontSize={13} fontWeight={700}>
+            <text x={0} y={-5} textAnchor="middle" fill="var(--foreground)" fontSize={13} fontWeight={700}>
               Jargon Buster
             </text>
-            <text x={0} y={13} textAnchor="middle" fill="#a5b4fc" fontSize={10} fontWeight={500}>
+            <text x={0} y={13} textAnchor="middle" fill="var(--muted-foreground)" fontSize={10} fontWeight={500}>
               Twój Graf Wiedzy
             </text>
           </g>
@@ -258,19 +267,18 @@ export function MindTreeCanvas({ entries, isSample = false, className }: MindTre
 
       {/* Selected concept detail pill */}
       {selectedEntry && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/15 bg-white/5 px-4 py-3 text-sm">
+        <div className="border-border bg-muted/40 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold text-white">{selectedEntry.displayTerm}</span>
-            <span className="rounded-full border border-indigo-400/30 bg-indigo-500/20 px-2.5 py-0.5 text-xs text-indigo-200">
+            <span className="text-foreground font-semibold">{selectedEntry.displayTerm}</span>
+            <Badge variant="secondary" className="rounded-full text-xs">
               {selectedEntry.domain}
-            </span>
+            </Badge>
           </div>
-          <a
-            href={`/dashboard?term=${encodeURIComponent(selectedEntry.displayTerm)}`}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500/80 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-indigo-500"
-          >
-            Otwórz w przestrzeni Feynmana →
-          </a>
+          <Button asChild size="sm">
+            <a href={`/dashboard?term=${encodeURIComponent(selectedEntry.displayTerm)}`}>
+              Otwórz w przestrzeni Feynmana →
+            </a>
+          </Button>
         </div>
       )}
     </div>

@@ -278,7 +278,25 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
           setIsSuggestingDomains(false);
         }
       });
+
+    return () => {
+      controller.abort();
+      if (suggestAbortRef.current === controller) {
+        suggestAbortRef.current = null;
+      }
+    };
   }, [initialSeedTerm]);
+
+  useEffect(() => {
+    return () => {
+      suggestAbortRef.current?.abort();
+      suggestAbortRef.current = null;
+      resolveAbortRef.current?.abort();
+      resolveAbortRef.current = null;
+      level3AbortRef.current?.abort();
+      level3AbortRef.current = null;
+    };
+  }, []);
 
   const trimmedTerm = term.trim();
   const isCustomSelected = selectedDomainKey === CUSTOM_DOMAIN_KEY;
@@ -576,7 +594,7 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
     setDeletingCollectionId(collectionId);
     setCollectionError(null);
     try {
-      const response = await fetch(`/api/collections/${collectionId}`, {
+      const response = await fetch(`/api/collections/${encodeURIComponent(collectionId)}`, {
         method: "DELETE",
       });
       if (!response.ok) {
@@ -638,7 +656,7 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
     setDeletingHistoryId(id);
     setHistoryError(null);
     try {
-      const response = await fetch(`/api/history/${id}`, {
+      const response = await fetch(`/api/history/${encodeURIComponent(id)}`, {
         method: "DELETE",
       });
       if (!response.ok) {
@@ -698,13 +716,16 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
 
       if (!response.ok) {
         const errorPayload = (await response.json().catch(() => null)) as ResolveConceptErrorResponse | null;
+        if (controller.signal.aborted || level3AbortRef.current !== controller) {
+          return;
+        }
         setLevel3ErrorMessage(mapErrorMessage(response.status, errorPayload));
         setIsLevel3Open(false);
         return;
       }
 
       const data = (await response.json()) as ResolveConceptSuccessResponse;
-      if (controller.signal.aborted) {
+      if (controller.signal.aborted || level3AbortRef.current !== controller) {
         return;
       }
       setResult((prev) => (prev ? { ...prev, entry: data.entry } : data));
@@ -712,6 +733,9 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
       setIsLevel3Open(true);
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") {
+        return;
+      }
+      if (controller.signal.aborted || level3AbortRef.current !== controller) {
         return;
       }
       setLevel3ErrorMessage("Błąd połączenia z serwerem. Sprawdź sieć i spróbuj ponownie.");

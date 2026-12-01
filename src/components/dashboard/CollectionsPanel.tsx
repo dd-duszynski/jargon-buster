@@ -131,7 +131,7 @@ export function CollectionsPanel({
           ) : (
             <ul className="space-y-2">
               {collections.map((collection) => {
-                const isExpanded = expandedCollectionIds[collection.id];
+                const isExpanded = expandedCollectionIds[collection.id] ?? false;
                 const isDeletingCollection = deletingCollectionId === collection.id;
                 return (
                   <li key={collection.id} className="border-border bg-muted/30 rounded-xl border px-3 py-2">
