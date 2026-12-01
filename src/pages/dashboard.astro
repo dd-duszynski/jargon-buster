@@ -1,22 +1,21 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import { FeynmanWorkspace } from "@/components/FeynmanWorkspace";
+import { Button } from "@/components/ui/button";
 
 const { user } = Astro.locals;
+const initialTerm = Astro.url.searchParams.get("term")?.trim() ?? "";
 ---
 
 <Layout title="Dashboard">
   <div class="bg-cosmic min-h-screen px-4 py-8">
     <div class="mx-auto mb-6 flex max-w-4xl items-center justify-end">
       <form method="POST" action="/api/auth/signout">
-        <button
-          type="submit"
-          class="rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm text-white transition-colors hover:bg-white/20"
-        >
+        <Button type="submit" variant="outline">
           Wyloguj się
-        </button>
+        </Button>
       </form>
     </div>
-    <FeynmanWorkspace client:load userEmail={user?.email ?? ""} />
+    <FeynmanWorkspace client:load userEmail={user?.email ?? ""} initialTerm={initialTerm} />
   </div>
 </Layout>

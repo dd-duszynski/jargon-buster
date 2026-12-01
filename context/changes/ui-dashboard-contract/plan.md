@@ -224,9 +224,9 @@ Surface silent API failures (`history`, `collections`, delete mutations) via des
 
 #### Automated
 
-- [x] 2.1 Run npx astro sync && npx astro check
-- [x] 2.2 Run npm run build
-- [x] 2.3 Run npm run lint
+- [x] 2.1 Run npx astro sync && npx astro check — 94319b9
+- [x] 2.2 Run npm run build — 94319b9
+- [x] 2.3 Run npm run lint — 94319b9
 
 #### Manual
 
@@ -237,10 +237,10 @@ Surface silent API failures (`history`, `collections`, delete mutations) via des
 
 #### Automated
 
-- [ ] 3.1 Run hardcoded-value scan on dashboard.astro, FeynmanWorkspace.tsx, and src/components/dashboard/*.tsx (0 hits)
-- [ ] 3.2 Run npx astro sync && npx astro check
-- [ ] 3.3 Run npm test
-- [ ] 3.4 Run npm run lint
+- [x] 3.1 Run hardcoded-value scan on dashboard.astro, FeynmanWorkspace.tsx, and src/components/dashboard/*.tsx (0 hits)
+- [x] 3.2 Run npx astro sync && npx astro check
+- [x] 3.3 Run npm test
+- [x] 3.4 Run npm run lint
 
 #### Manual
 
