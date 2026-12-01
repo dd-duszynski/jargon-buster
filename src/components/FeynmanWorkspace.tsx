@@ -36,6 +36,8 @@ export function FeynmanWorkspace({ userEmail, initialTerm }: FeynmanWorkspacePro
         customDomainInputRef={workspace.customDomainInputRef}
         canGenerate={workspace.canGenerate}
         isLoading={workspace.isLoading}
+        hasError={Boolean(workspace.errorMessage)}
+        errorDescribedBy="workspace-resolve-error"
         onTermChange={workspace.handleTermChange}
         onCustomDomainChange={workspace.handleCustomDomainChange}
         onStepOneSubmit={workspace.handleStepOneSubmit}
@@ -46,6 +48,7 @@ export function FeynmanWorkspace({ userEmail, initialTerm }: FeynmanWorkspacePro
 
       <ExplanationLevels
         isLoading={workspace.isLoading}
+        isDisambiguating={workspace.isDisambiguating}
         errorMessage={workspace.errorMessage}
         result={workspace.result}
         navigationHistory={workspace.navigationHistory}
@@ -59,6 +62,7 @@ export function FeynmanWorkspace({ userEmail, initialTerm }: FeynmanWorkspacePro
         effectiveSelectedCollectionId={workspace.effectiveSelectedCollectionId}
         isSavingToCollection={workspace.isSavingToCollection}
         collectionSaveMessage={workspace.collectionSaveMessage}
+        onSelectExampleTerm={workspace.handleSelectExampleTerm}
         onRetry={workspace.handleRetry}
         onNavigateBack={workspace.handleNavigateBack}
         onToggleLevel1={workspace.toggleLevel1}
@@ -76,6 +80,9 @@ export function FeynmanWorkspace({ userEmail, initialTerm }: FeynmanWorkspacePro
       <HistoryPanel
         historyEntries={workspace.historyEntries}
         isHistoryLoading={workspace.isHistoryLoading}
+        historyError={workspace.historyError}
+        deletingHistoryId={workspace.deletingHistoryId}
+        isClearingHistory={workspace.isClearingHistory}
         isLoading={workspace.isLoading}
         onSelectEntry={workspace.handleSelectHistoryEntry}
         onDeleteEntry={(id) => {
@@ -84,15 +91,20 @@ export function FeynmanWorkspace({ userEmail, initialTerm }: FeynmanWorkspacePro
         onClearHistory={() => {
           void workspace.handleClearHistory();
         }}
+        onRetryHistory={workspace.handleRetryHistory}
+        onDismissHistoryError={workspace.handleDismissHistoryError}
       />
 
       <CollectionsPanel
         collections={workspace.collections}
         isCollectionsLoading={workspace.isCollectionsLoading}
+        collectionsLoadError={workspace.collectionsLoadError}
         isLoading={workspace.isLoading}
         newCollectionName={workspace.newCollectionName}
         isCreatingCollection={workspace.isCreatingCollection}
         collectionError={workspace.collectionError}
+        deletingCollectionId={workspace.deletingCollectionId}
+        deletingCollectionItemKey={workspace.deletingCollectionItemKey}
         expandedCollectionIds={workspace.expandedCollectionIds}
         onNewCollectionNameChange={workspace.setNewCollectionName}
         onCreateCollection={(event) => {
@@ -106,6 +118,9 @@ export function FeynmanWorkspace({ userEmail, initialTerm }: FeynmanWorkspacePro
         }}
         onToggleCollectionExpanded={workspace.toggleCollectionExpanded}
         onSelectConcept={workspace.selectConceptFromSaved}
+        onRetryCollections={workspace.handleRetryCollections}
+        onDismissCollectionsLoadError={workspace.handleDismissCollectionsLoadError}
+        onDismissCollectionError={workspace.handleDismissCollectionError}
       />
     </section>
   );

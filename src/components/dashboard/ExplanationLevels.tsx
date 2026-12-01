@@ -1,3 +1,4 @@
+import { WorkspaceEmptyState } from "@/components/dashboard/WorkspaceEmptyState";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,7 @@ import type { RegistryTelemetryEvent } from "@/lib/knowledge-registry";
 
 export interface ExplanationLevelsProps {
   isLoading: boolean;
+  isDisambiguating?: boolean;
   errorMessage: string | null;
   result: ResolveConceptSuccessResponse | null;
   navigationHistory: ResolveConceptSuccessResponse[];
@@ -23,6 +25,7 @@ export interface ExplanationLevelsProps {
   effectiveSelectedCollectionId: string;
   isSavingToCollection: boolean;
   collectionSaveMessage: string | null;
+  onSelectExampleTerm?: (term: string) => void;
   onRetry: () => void;
   onNavigateBack: (targetIndex: number) => void;
   onToggleLevel1: () => void;
@@ -37,6 +40,7 @@ export interface ExplanationLevelsProps {
 
 export function ExplanationLevels({
   isLoading,
+  isDisambiguating = false,
   errorMessage,
   result,
   navigationHistory,
@@ -50,6 +54,7 @@ export function ExplanationLevels({
   effectiveSelectedCollectionId,
   isSavingToCollection,
   collectionSaveMessage,
+  onSelectExampleTerm,
   onRetry,
   onNavigateBack,
   onToggleLevel1,
@@ -66,6 +71,7 @@ export function ExplanationLevels({
       {/* Error banner with retry */}
       {errorMessage ? (
         <Alert
+          id="workspace-resolve-error"
           variant="destructive"
           className="border-destructive/40 bg-destructive/15 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
         >
@@ -76,14 +82,23 @@ export function ExplanationLevels({
         </Alert>
       ) : null}
 
-      {/* Loading skeleton */}
+      {/* Empty state with clickable example terms */}
+      {!isLoading && !result && !errorMessage && !isDisambiguating ? (
+        <WorkspaceEmptyState
+          message="Wpisz dowolne pojęcie powyżej lub wybierz jeden z przykładów, aby zobaczyć wyjaśnienie na 3 poziomach."
+          exampleTerms={["Port", "Kontener", "Rekurencja"]}
+          onSelectExampleTerm={onSelectExampleTerm}
+          disabled={isLoading}
+        />
+      ) : null}
+
+      {/* Loading skeleton matching single-column card geometry */}
       {isLoading ? (
         <div className="space-y-4" aria-busy="true" aria-label="Ładowanie wyjaśnienia">
-          <div className="grid gap-4 md:grid-cols-2">
-            <Skeleton className="h-44 rounded-2xl" />
-            <Skeleton className="h-44 rounded-2xl" />
-          </div>
-          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-12 w-full rounded-xl" />
+          <Skeleton className="h-36 w-full rounded-xl" />
+          <Skeleton className="h-44 w-full rounded-xl" />
+          <Skeleton className="h-9 w-56 rounded-md" />
         </div>
       ) : null}
 
@@ -149,8 +164,9 @@ export function ExplanationLevels({
                   <button
                     type="button"
                     aria-expanded={isLevel1Open}
+                    disabled={isLoading}
                     onClick={onToggleLevel1}
-                    className="focus-visible:ring-ring flex w-full cursor-pointer items-center justify-between gap-2 rounded-md text-left outline-none focus-visible:ring-2"
+                    className="focus-visible:ring-ring/50 flex w-full cursor-pointer items-center justify-between gap-2 rounded-md text-left outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50"
                   >
                     <h3 className="text-primary text-sm font-semibold tracking-wide uppercase">Poziom I — Intuicja</h3>
                     <span aria-hidden="true" className="text-primary text-xs">
@@ -170,8 +186,9 @@ export function ExplanationLevels({
                   <button
                     type="button"
                     aria-expanded={isLevel2Open}
+                    disabled={isLoading}
                     onClick={onToggleLevel2}
-                    className="focus-visible:ring-ring flex w-full cursor-pointer items-center justify-between gap-2 rounded-md text-left outline-none focus-visible:ring-2"
+                    className="focus-visible:ring-ring/50 flex w-full cursor-pointer items-center justify-between gap-2 rounded-md text-left outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50"
                   >
                     <h3 className="text-accent-foreground text-sm font-semibold tracking-wide uppercase">
                       Poziom II — Praktyka inżynieryjna
@@ -262,8 +279,9 @@ export function ExplanationLevels({
                   <button
                     type="button"
                     aria-expanded={isLevel3Open}
+                    disabled={isLoading}
                     onClick={onToggleLevel3}
-                    className="focus-visible:ring-ring flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 rounded-md text-left outline-none focus-visible:ring-2"
+                    className="focus-visible:ring-ring/50 flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 rounded-md text-left outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50"
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-warning text-sm font-semibold tracking-wide uppercase">
@@ -317,8 +335,12 @@ export function ExplanationLevels({
                 <span className="text-primary text-xs font-semibold tracking-wide uppercase">Zapisz w kolekcji</span>
                 {collections.length > 0 ? (
                   <div className="flex flex-wrap items-center gap-2">
-                    <Select value={effectiveSelectedCollectionId} onValueChange={onSelectCollection}>
-                      <SelectTrigger size="sm" aria-label="Wybierz kolekcję">
+                    <Select
+                      value={effectiveSelectedCollectionId}
+                      onValueChange={onSelectCollection}
+                      disabled={isSavingToCollection || isLoading}
+                    >
+                      <SelectTrigger size="sm" aria-label="Wybierz kolekcję" className="disabled:pointer-events-none">
                         <SelectValue placeholder="Wybierz kolekcję" />
                       </SelectTrigger>
                       <SelectContent>

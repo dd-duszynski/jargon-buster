@@ -1,0 +1,10 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { DashboardKitchenSink } from "@/components/dashboard/DashboardKitchenSink";
+---
+
+<Layout title="Kitchen Sink — Dashboard States">
+  <div class="bg-cosmic min-h-screen px-4 py-8">
+    <DashboardKitchenSink client:load />
+  </div>
+</Layout>

@@ -17,6 +17,8 @@ export interface SearchDisambiguationCardProps {
   customDomainInputRef: RefObject<HTMLInputElement | null>;
   canGenerate: boolean;
   isLoading: boolean;
+  hasError?: boolean;
+  errorDescribedBy?: string;
   onTermChange: (value: string) => void;
   onCustomDomainChange: (value: string) => void;
   onStepOneSubmit: (event: React.SyntheticEvent<HTMLFormElement>) => void;
@@ -37,6 +39,8 @@ export function SearchDisambiguationCard({
   customDomainInputRef,
   canGenerate,
   isLoading,
+  hasError = false,
+  errorDescribedBy,
   onTermChange,
   onCustomDomainChange,
   onStepOneSubmit,
@@ -63,6 +67,8 @@ export function SearchDisambiguationCard({
               placeholder="Np. Port, Kontener, Rekurencja..."
               maxLength={80}
               disabled={isLoading}
+              aria-invalid={hasError ? true : undefined}
+              aria-describedby={hasError ? errorDescribedBy : undefined}
               className="h-10 flex-1"
             />
             <Button type="submit" disabled={trimmedTerm.length === 0 || isLoading} className="h-10">
@@ -140,6 +146,8 @@ export function SearchDisambiguationCard({
                   placeholder="Np. Astronomia, Prawo podatkowe..."
                   maxLength={80}
                   disabled={isLoading}
+                  aria-invalid={hasError ? true : undefined}
+                  aria-describedby={hasError ? errorDescribedBy : undefined}
                   className="h-10"
                 />
               </div>

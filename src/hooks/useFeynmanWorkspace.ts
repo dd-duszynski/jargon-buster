@@ -73,14 +73,20 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
   const [level3Telemetry, setLevel3Telemetry] = useState<RegistryTelemetryEvent | null>(null);
   const [historyEntries, setHistoryEntries] = useState<SearchHistoryEntry[]>([]);
   const [isHistoryLoading, setIsHistoryLoading] = useState(true);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+  const [deletingHistoryId, setDeletingHistoryId] = useState<string | null>(null);
+  const [isClearingHistory, setIsClearingHistory] = useState(false);
   const [collections, setCollections] = useState<CollectionEntry[]>([]);
   const [isCollectionsLoading, setIsCollectionsLoading] = useState(true);
+  const [collectionsLoadError, setCollectionsLoadError] = useState<string | null>(null);
   const [selectedCollectionId, setSelectedCollectionId] = useState("");
   const [isSavingToCollection, setIsSavingToCollection] = useState(false);
   const [collectionSaveMessage, setCollectionSaveMessage] = useState<string | null>(null);
   const [newCollectionName, setNewCollectionName] = useState("");
   const [isCreatingCollection, setIsCreatingCollection] = useState(false);
   const [collectionError, setCollectionError] = useState<string | null>(null);
+  const [deletingCollectionId, setDeletingCollectionId] = useState<string | null>(null);
+  const [deletingCollectionItemKey, setDeletingCollectionItemKey] = useState<string | null>(null);
   const [expandedCollectionIds, setExpandedCollectionIds] = useState<Record<string, boolean>>({});
 
   const customDomainInputRef = useRef<HTMLInputElement>(null);
@@ -97,9 +103,14 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
     historyAbortRef.current = controller;
 
     setIsHistoryLoading(true);
+    setHistoryError(null);
     try {
       const response = await fetch("/api/history", { signal: controller.signal });
-      if (!response.ok || controller.signal.aborted) {
+      if (controller.signal.aborted || historyAbortRef.current !== controller) {
+        return;
+      }
+      if (!response.ok) {
+        setHistoryError("Nie udało się wczytać historii wyszukiwań. Spróbuj ponownie.");
         return;
       }
       const data = (await response.json()) as { entries?: SearchHistoryEntry[] };
@@ -110,11 +121,48 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
       if (error instanceof DOMException && error.name === "AbortError") {
         return;
       }
-      // Ignore transient network errors when loading history.
+      if (historyAbortRef.current === controller) {
+        setHistoryError("Błąd połączenia podczas wczytywania historii wyszukiwań.");
+      }
     } finally {
       if (historyAbortRef.current === controller) {
         historyAbortRef.current = null;
         setIsHistoryLoading(false);
+      }
+    }
+  }, []);
+
+  const loadCollections = useCallback(async () => {
+    collectionsAbortRef.current?.abort();
+    const controller = new AbortController();
+    collectionsAbortRef.current = controller;
+
+    setIsCollectionsLoading(true);
+    setCollectionsLoadError(null);
+    try {
+      const response = await fetch("/api/collections", { signal: controller.signal });
+      if (controller.signal.aborted || collectionsAbortRef.current !== controller) {
+        return;
+      }
+      if (!response.ok) {
+        setCollectionsLoadError("Nie udało się wczytać kolekcji. Spróbuj ponownie.");
+        return;
+      }
+      const data = (await response.json()) as { collections?: CollectionEntry[] };
+      if (collectionsAbortRef.current === controller) {
+        setCollections(Array.isArray(data.collections) ? data.collections : []);
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        return;
+      }
+      if (collectionsAbortRef.current === controller) {
+        setCollectionsLoadError("Błąd połączenia podczas wczytywania kolekcji.");
+      }
+    } finally {
+      if (collectionsAbortRef.current === controller) {
+        collectionsAbortRef.current = null;
+        setIsCollectionsLoading(false);
       }
     }
   }, []);
@@ -170,68 +218,24 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
   }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
-    historyAbortRef.current = controller;
-
-    fetch("/api/history", { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) {
-          return;
-        }
-        const data = (await response.json()) as { entries?: SearchHistoryEntry[] };
-        if (historyAbortRef.current === controller) {
-          setHistoryEntries(Array.isArray(data.entries) ? data.entries : []);
-        }
-      })
-      .catch(() => {
-        // Ignore transient network errors when loading history.
-      })
-      .finally(() => {
-        if (historyAbortRef.current === controller) {
-          historyAbortRef.current = null;
-          setIsHistoryLoading(false);
-        }
-      });
-
+    queueMicrotask(() => {
+      void loadHistory();
+    });
     return () => {
-      controller.abort();
-      if (historyAbortRef.current === controller) {
-        historyAbortRef.current = null;
-      }
+      historyAbortRef.current?.abort();
+      historyAbortRef.current = null;
     };
-  }, []);
+  }, [loadHistory]);
 
   useEffect(() => {
-    const controller = new AbortController();
-    collectionsAbortRef.current = controller;
-
-    fetch("/api/collections", { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) {
-          return;
-        }
-        const data = (await response.json()) as { collections?: CollectionEntry[] };
-        if (collectionsAbortRef.current === controller) {
-          setCollections(Array.isArray(data.collections) ? data.collections : []);
-        }
-      })
-      .catch(() => {
-        // Ignore transient network errors when loading collections.
-      })
-      .finally(() => {
-        if (collectionsAbortRef.current === controller) {
-          collectionsAbortRef.current = null;
-          setIsCollectionsLoading(false);
-        }
-      });
-
+    queueMicrotask(() => {
+      void loadCollections();
+    });
     return () => {
-      controller.abort();
-      if (collectionsAbortRef.current === controller) {
-        collectionsAbortRef.current = null;
-      }
+      collectionsAbortRef.current?.abort();
+      collectionsAbortRef.current = null;
     };
-  }, []);
+  }, [loadCollections]);
 
   useEffect(() => {
     if (didInitTermRef.current || initialSeedTerm.length === 0) {
@@ -540,27 +544,67 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
     }
   }
 
+  function handleSelectExampleTerm(exampleTerm: string) {
+    setTerm(exampleTerm);
+    triggerSuggestDomains(exampleTerm);
+  }
+
+  function handleRetryHistory() {
+    void loadHistory();
+  }
+
+  function handleDismissHistoryError() {
+    setHistoryError(null);
+  }
+
+  function handleRetryCollections() {
+    void loadCollections();
+  }
+
+  function handleDismissCollectionsLoadError() {
+    setCollectionsLoadError(null);
+  }
+
+  function handleDismissCollectionError() {
+    setCollectionError(null);
+  }
+
   async function handleDeleteCollection(collectionId: string) {
+    if (deletingCollectionId) {
+      return;
+    }
+    setDeletingCollectionId(collectionId);
+    setCollectionError(null);
     try {
       const response = await fetch(`/api/collections/${collectionId}`, {
         method: "DELETE",
       });
       if (!response.ok) {
+        setCollectionError("Nie udało się usunąć kolekcji.");
         return;
       }
       setCollections((prev) => prev.filter((collection) => collection.id !== collectionId));
     } catch {
-      // Ignore transient network errors when deleting collection.
+      setCollectionError("Błąd połączenia podczas usuwania kolekcji.");
+    } finally {
+      setDeletingCollectionId(null);
     }
   }
 
   async function handleDeleteCollectionItem(collectionId: string, conceptId: string) {
+    const itemKey = `${collectionId}:${conceptId}`;
+    if (deletingCollectionItemKey) {
+      return;
+    }
+    setDeletingCollectionItemKey(itemKey);
+    setCollectionError(null);
     try {
       const response = await fetch(
         `/api/collections/${collectionId}/items?conceptId=${encodeURIComponent(conceptId)}`,
         { method: "DELETE" },
       );
       if (!response.ok) {
+        setCollectionError("Nie udało się usunąć pojęcia z kolekcji.");
         return;
       }
       setCollections((prev) =>
@@ -574,7 +618,9 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
         ),
       );
     } catch {
-      // Ignore transient network errors when deleting collection item.
+      setCollectionError("Błąd połączenia podczas usuwania pojęcia z kolekcji.");
+    } finally {
+      setDeletingCollectionItemKey(null);
     }
   }
 
@@ -586,30 +632,46 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
   }
 
   async function handleDeleteHistoryEntry(id: string) {
+    if (deletingHistoryId || isClearingHistory) {
+      return;
+    }
+    setDeletingHistoryId(id);
+    setHistoryError(null);
     try {
       const response = await fetch(`/api/history/${id}`, {
         method: "DELETE",
       });
       if (!response.ok) {
+        setHistoryError("Nie udało się usunąć wpisu z historii.");
         return;
       }
       setHistoryEntries((prev) => prev.filter((entry) => entry.id !== id));
     } catch {
-      // Ignore transient network errors when deleting history entry.
+      setHistoryError("Błąd połączenia podczas usuwania wpisu z historii.");
+    } finally {
+      setDeletingHistoryId(null);
     }
   }
 
   async function handleClearHistory() {
+    if (isClearingHistory) {
+      return;
+    }
+    setIsClearingHistory(true);
+    setHistoryError(null);
     try {
       const response = await fetch("/api/history", {
         method: "DELETE",
       });
       if (!response.ok) {
+        setHistoryError("Nie udało się wyczyścić historii wyszukiwań.");
         return;
       }
       setHistoryEntries([]);
     } catch {
-      // Ignore transient network errors when clearing history.
+      setHistoryError("Błąd połączenia podczas czyszczenia historii wyszukiwań.");
+    } finally {
+      setIsClearingHistory(false);
     }
   }
 
@@ -719,18 +781,25 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
     level3Telemetry,
     historyEntries,
     isHistoryLoading,
+    historyError,
+    deletingHistoryId,
+    isClearingHistory,
     collections,
     isCollectionsLoading,
+    collectionsLoadError,
     effectiveSelectedCollectionId,
     isSavingToCollection,
     collectionSaveMessage,
     newCollectionName,
     isCreatingCollection,
     collectionError,
+    deletingCollectionId,
+    deletingCollectionItemKey,
     expandedCollectionIds,
     handleTermChange,
     handleCustomDomainChange,
     handleStepOneSubmit,
+    handleSelectExampleTerm,
     handleSelectPredefinedDomain,
     handleSelectCustomDomain,
     handleGenerateSubmit,
@@ -745,12 +814,17 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
     handleSelectHistoryEntry,
     handleDeleteHistoryEntry,
     handleClearHistory,
+    handleRetryHistory,
+    handleDismissHistoryError,
     handleSelectCollection,
     handleSaveToCollection,
     setNewCollectionName,
     handleCreateCollection,
     handleDeleteCollection,
     handleDeleteCollectionItem,
+    handleRetryCollections,
+    handleDismissCollectionsLoadError,
+    handleDismissCollectionError,
     toggleCollectionExpanded,
     selectConceptFromSaved,
   };
