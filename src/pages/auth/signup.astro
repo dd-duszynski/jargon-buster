@@ -1,48 +1,37 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import SignUpForm from "@/components/auth/SignUpForm";
+import OAuthProviders from "@/components/auth/OAuthProviders.astro";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 
 const error = Astro.url.searchParams.get("error");
 ---
 
 <Layout title="Sign up">
-  <div class="bg-cosmic flex min-h-screen items-center justify-center p-4">
-    <div class="w-full max-w-sm rounded-2xl border border-white/10 bg-white/10 p-8 text-white backdrop-blur-xl">
-      <h1 class="mb-6 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-center text-2xl font-bold text-transparent">
-        Sign up
-      </h1>
-      <SignUpForm serverError={error} client:load />
-      <div class="my-5 flex items-center gap-3 text-xs text-blue-100/50">
-        <div class="h-px flex-1 bg-white/15" />
-        <span>lub</span>
-        <div class="h-px flex-1 bg-white/15" />
-      </div>
-      <div class="flex flex-col gap-2.5">
-        <form method="POST" action="/api/auth/oauth">
-          <input type="hidden" name="provider" value="google" />
-          <button
-            type="submit"
-            class="w-full cursor-pointer rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/20"
+  <main class="bg-cosmic flex min-h-screen items-center justify-center p-4">
+    <Card className="border-border bg-card/80 text-card-foreground w-full max-w-sm backdrop-blur-xl">
+      <CardHeader className="text-center">
+        <CardTitle>
+          <h1 class="text-foreground text-2xl font-bold tracking-tight">Sign up</h1>
+        </CardTitle>
+      </CardHeader>
+
+      <CardContent>
+        <SignUpForm serverError={error} client:load />
+        <OAuthProviders />
+      </CardContent>
+
+      <CardFooter className="justify-center">
+        <p class="text-muted-foreground text-center text-sm">
+          Already have an account?{" "}
+          <a
+            href="/auth/signin"
+            class="text-primary focus-visible:ring-ring focus-visible:ring-offset-card rounded-sm font-medium underline-offset-4 transition-colors hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:opacity-80"
           >
-            Kontynuuj z Google
-          </button>
-        </form>
-        <form method="POST" action="/api/auth/oauth">
-          <input type="hidden" name="provider" value="github" />
-          <button
-            type="submit"
-            class="w-full cursor-pointer rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/20"
-          >
-            Kontynuuj z GitHub
-          </button>
-        </form>
-      </div>
-      <p class="mt-4 text-center text-sm text-blue-100/60">
-        Already have an account?{" "}
-        <a href="/auth/signin" class="text-purple-300 hover:underline">
-          Sign in
-        </a>
-      </p>
-    </div>
-  </div>
+            Sign in
+          </a>
+        </p>
+      </CardFooter>
+    </Card>
+  </main>
 </Layout>

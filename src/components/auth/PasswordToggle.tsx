@@ -1,19 +1,25 @@
 import { Eye, EyeOff } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface PasswordToggleProps {
   visible: boolean;
   onToggle: () => void;
+  disabled?: boolean;
 }
 
-export function PasswordToggle({ visible, onToggle }: PasswordToggleProps) {
+export function PasswordToggle({ visible, onToggle, disabled = false }: PasswordToggleProps) {
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size="icon"
       onClick={onToggle}
-      className="absolute top-1/2 right-3 -translate-y-1/2 text-white/40 transition-colors hover:text-white/70"
+      disabled={disabled}
+      className="text-muted-foreground hover:text-foreground absolute top-1/2 right-1 size-7 -translate-y-1/2 active:opacity-80"
       aria-label={visible ? "Hide password" : "Show password"}
+      aria-pressed={visible}
     >
-      {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-    </button>
+      {visible ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+    </Button>
   );
 }
