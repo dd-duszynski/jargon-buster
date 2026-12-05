@@ -15,23 +15,23 @@ checkpoint:
   phases_completed: [1, 2, 3, 4, 5, 6, 7]
   gray_areas_resolved:
     - topic: "pain and insight"
-      decision: "Trójstopniowa metoda Feynmana z ujednoznacznieniem i grafem wymagań wstępnych eliminuje żargon i chaos doraźnego promptowania AI."
+      decision: "A three-tier Feynman method with disambiguation and a prerequisites graph eliminates jargon and ad-hoc AI prompting chaos."
     - topic: "project name"
       decision: "jargon-buster"
     - topic: "persona scope"
-      decision: "Inżynier / samouk badający nowe dziedziny nauki i technologii dla siebie i bliskiego kręgu znajomych."
+      decision: "Engineer / self-directed learner exploring new fields of science and technology for themselves and a close circle of peers."
     - topic: "auth strategy"
-      decision: "Standardowe logowanie (email+hasło lub OAuth), pełna izolacja danych użytkownika."
+      decision: "Standard sign-in (email+password or OAuth), full user data isolation."
     - topic: "role model"
-      decision: "Płaski model uprawnień (pojedyncza rola zalogowanego użytkownika bez ról administracyjnych w MVP)."
+      decision: "Flat permission model (single authenticated user role, no admin roles in MVP)."
     - topic: "mvp flow and timeline"
-      decision: "Pełny przepływ end-to-end z disambiguation, cache, poziomami I-III i kolekcjami w 8-tygodniowym horyzoncie."
+      decision: "Full end-to-end flow with disambiguation, cache, Levels I-III, and collections within an 8-week horizon."
     - topic: "socrates fr resolution"
-      decision: "10 FRs zaopiniowane: normalizacja zapytań pod kątem cache, czyszczenie historii, płaska struktura kolekcji bez zagnieżdżania."
+      decision: "10 FRs reviewed: query normalization for cache hits, history clearing, flat collection structure without nesting."
     - topic: "business logic & nfrs"
-      decision: "Jednozdaniowa reguła Feynmana, disambiguation jako warunek konieczny, rygorystyczna izolacja danych i pełna responsywność."
+      decision: "Single-sentence Feynman rule, disambiguation as a prerequisite, strict data isolation, and full responsiveness."
     - topic: "non-goals & framing"
-      decision: "Wykluczenie modułu Explore, eksportu Anki/PDF, zespołów, lokalnych LLM i offline-first z zakresu MVP."
+      decision: "Exclude Explore module, Anki/PDF export, teams, local LLMs, and offline-first from MVP scope."
   frs_drafted: 10
   quality_check_status: accepted
 ---
@@ -40,119 +40,119 @@ checkpoint:
 
 ## Vision & Problem Statement
 
-Samoucy i inżynierowie eksplorujący nowe dziedziny nauki i technologii zderzają się z barierą hermetycznego żargonu w źródłach akademickich i na Wikipedii, a doraźne korzystanie z czatów AI wymaga każdorazowego, żmudnego instruowania modelu o poziom trudności i analogie. Dodatkowo ogólne wyszukiwarki i modele mieszają konteksty przy hasłach wieloznacznych (np. port, wektor, transformator) oraz rzucają użytkownika na głęboką wodę bez wskazania pojęć elementarnych, bez których zrozumienie zaawansowanego zagadnienia jest niemożliwe.
+Self-directed learners and engineers exploring new domains of science and technology hit a wall of dense jargon in academic sources and Wikipedia, while ad-hoc use of AI chats requires repeatedly instructing the model on difficulty level and analogies. Moreover, general search engines and models mix up contexts for ambiguous terms (e.g., port, vector, transformer) and throw the user into the deep end without identifying the foundational concepts required to understand an advanced topic.
 
-Rozwiązaniem jest aplikacja wymuszająca rygor Metody Feynmana: trójstopniową progresję (od intuicyjnej metafory dla 10-latka, przez inżynierię praktyczną, po formalizm akademicki) poprzedzoną obowiązkowym krokiem ujednoznacznienia dziedziny oraz grafem pojęć bazowych. Połączenie ustrukturyzowanego szablonu z leniwym dociąganiem warstwy akademickiej i globalnym cache'em gwarantuje natychmiastowe budowanie zrozumienia przy minimalnym koszcie tokenów.
+The solution is an application enforcing the rigor of the Feynman Technique: a three-tier progression (from an intuitive metaphor for a 10-year-old, through practical engineering, to academic formalism) preceded by a mandatory domain disambiguation step and a prerequisite concepts graph. Combining a structured template with lazy loading of the academic layer and a global cache guarantees immediate understanding at minimal token cost.
 
-> **Uwaga dot. skali (Socrates):** Przy skali 100x większej kluczowy staje się współdzielony globalny cache oraz moderacja zgłaszanych definicji; w skali MVP (dla siebie i wąskiej grupy) wystarcza automatyczny cache z odpytywania zaufanego modelu.
+> **Scale note (Socrates):** At 100x scale, a shared global cache and moderation of reported definitions become critical; at MVP scale (solo and small group), an automatic cache populated by querying a trusted model is sufficient.
 
 ## User & Persona
 
 ### Primary Persona
-- **Nazwa roli:** Dociekliwy inżynier / samouk (self-directed technical learner).
-- **Kontekst:** Doświadczony technicznie specjalista, który regularnie wchodzi w obce dla siebie domeny naukowe (fizyka, chemia, biologia) lub technologiczne (sieci, architektura, niskopoziomowe systemy) i potrzebuje szybko zbudować solidną intuicję mentalną.
-- **Moment sięgnięcia po narzędzie:** Trafienie na nowe, niezrozumiałe pojęcie w artykule, dokumentacji lub rozmowie, gdy Wikipedia jest zbyt sucha i formalna, a ogólny czat AI generuje nieuporządkowaną ścianę tekstu.
+- **Role:** Curious engineer / self-directed technical learner.
+- **Context:** A technically experienced specialist who regularly enters unfamiliar scientific domains (physics, chemistry, biology) or engineering areas (networking, architecture, low-level systems) and needs to build solid mental intuition quickly.
+- **Trigger moment:** Encountering a new, unfamiliar term in an article, documentation, or conversation, when Wikipedia is too dry and formal and a general AI chat produces an unstructured wall of text.
 
 ## Success Criteria
 
 ### Primary
-- Użytkownik wpisuje pojęcie naukowe lub techniczne, wybiera właściwą dziedzinę (w przypadku wieloznaczności) i otrzymuje precyzyjną analogię ze świata codziennego (Poziom I) oraz zastosowanie praktyczne/inżynieryjne (Poziom II) w czasie poniżej 3 sekund (dla trafień z cache natychmiastowo).
+- The user enters a scientific or technical term, selects the appropriate domain (when ambiguous), and receives an accurate everyday-world analogy (Level I) and practical/engineering application (Level II) in under 3 seconds (instantly on cache hits).
 
 ### Secondary
-- Użytkownik może jednym kliknięciem zakładki doczytać Poziom III (formalno-akademicki), zapisać opracowane pojęcie do tematycznej kolekcji oraz jednym kliknięciem przejść do wyjaśnienia pojęcia bazowego z wygenerowanego grafu wymagań wstępnych.
+- The user can lazily load Level III (formal academic) with a single tab click, save an explained concept to a thematic collection, and navigate with one click to an explanation of a foundational concept from the generated prerequisites graph.
 
 ### Guardrails
-- Żadne zapytanie nie uderza w zewnętrzne API LLM bez uprzedniej weryfikacji obecności rekordu w globalnym cache'u bazy danych.
-- Pojęcia o wieloznacznym charakterze nigdy nie generują definicji przed jawnym ujednoznacznieniem dziedziny przez użytkownika.
-- Awarie sieci lub limity dostawcy modeli AI nie przerywają sesji użytkownika i prezentują przejrzysty komunikat o błędzie z możliwością ponowienia.
+- No query hits the external LLM API without first checking for a matching record in the global database cache.
+- Ambiguous terms never generate definitions before explicit domain disambiguation by the user.
+- Network failures or AI provider rate limits do not crash the user's session and present a clear error message with a retry option.
 
 ## Timeline acknowledgment
 Acknowledged on 2026-10-11: 8-week MVP requires sustained dedication; user accepted. Target deadline: 2026-12-06.
 
 ## User Stories
 
-### US-01: Wyjaśnienie pojęcia wieloznacznego w rygorze Metody Feynmana
-- **Given** Zalogowany użytkownik na ekranie głównym aplikacji z polem wyszukiwania
-- **When** Wpisuje hasło wieloznaczne (np. „Port”) i wybiera dziedzinę techniczną („Sieci komputerowe”) w kroku ujednoznacznienia
-- **Then** Otrzymuje wyrenderowane wyjaśnienie Poziomu I (metafora codzienna) i Poziomu II (praktyka inżynieryjna), listę pojęć bazowych (np. „Adres IP”, „Gniazdo sieciowe”) oraz zakładkę umożliwiającą leniwe dociągnięcie Poziomu III
+### US-01: Explaining an ambiguous concept using the Feynman Technique
+- **Given** A signed-in user on the main application screen with a search input
+- **When** They enter an ambiguous term (e.g., "Port") and select a technical domain ("Computer Networks") in the disambiguation step
+- **Then** They receive rendered explanations for Level I (everyday metaphor) and Level II (engineering practice), a list of prerequisite concepts (e.g., "IP Address", "Network Socket"), and a tab to lazily fetch Level III
 
 #### Acceptance Criteria
-- Czas do wyświetlenia Poziomu I i II wynosi < 3 s przy nowym zapytaniu i < 500 ms przy trafieniu w cache.
-- Krok ujednoznacznienia blokuje dalsze generowanie dopóki użytkownik nie wskaże dziedziny.
-- Pojęcia bazowe są klikalne i natychmiast uruchamiają proces wyjaśniania wybranego pojęcia podrzędnego.
+- Time to display Level I and II is `< 3 s` for a new query and `< 500 ms` on a cache hit.
+- The disambiguation step blocks generation until the user selects a domain.
+- Prerequisite concepts are clickable and immediately trigger the explanation flow for the selected child concept.
 
 ## Functional Requirements
 
-### Uwierzytelnianie i profil użytkownika
-- FR-001: Użytkownik może zarejestrować się i zalogować przez email/hasło lub OAuth. Priority: must-have
-  > Socrates: Brak kontrargumentu; zostaje w obecnym brzmieniu.
+### Authentication & User Profile
+- FR-001: The user can sign up and sign in via email/password or OAuth. Priority: must-have
+  > Socrates: No counter-argument; kept as written.
 
-- FR-002: Użytkownik może przeglądać oraz usuwać wpisy ze swojej osobistej historii wyszukiwań. Priority: must-have
-  > Socrates: Rozważono ryzyko zaśmiecenia i obaw o prywatność. Rozstrzygnięcie: użytkownik otrzymuje możliwość usuwania pojedynczych zapytań lub wyczyszczenia całej historii.
+- FR-002: The user can view and delete entries from their personal search history. Priority: must-have
+  > Socrates: Considered clutter and privacy risks. Resolution: the user can delete individual queries or clear the entire history.
 
-### Wyszukiwanie i detekcja wieloznaczności
-- FR-003: Użytkownik może wprowadzić pojęcie naukowe lub techniczne do wyjaśnienia. Priority: must-have
-  > Socrates: Rozważono ryzyko wpisywania całych zdań/pytań utrudniających deduplikację. Rozstrzygnięcie: normalizacja wejścia (usuwanie białych znaków, małe litery) oraz weryfikacja zwięzłości hasła.
+### Search & Ambiguity Detection
+- FR-003: The user can enter a scientific or technical concept to explain. Priority: must-have
+  > Socrates: Considered the risk of entering full sentences/questions that hinder deduplication. Resolution: input normalization (trimming whitespace, lowercase) and conciseness validation.
 
-- FR-004: Użytkownik musi wybrać dziedzinę pojęcia w dedykowanym kroku ujednoznacznienia (disambiguation), jeśli termin posiada wiele znaczeń. Priority: must-have
-  > Socrates: Brak kontrargumentu; krok wyboru dziedziny to rdzenny wyróżnik aplikacji zapobiegający pomyłkom kontekstowym.
+- FR-004: The user must select the concept's domain in a dedicated disambiguation step if the term has multiple meanings. Priority: must-have
+  > Socrates: No counter-argument; the domain selection step is the core differentiator preventing context mix-ups.
 
-### Silnik Feynmana i graf wiedzy
-- FR-005: Użytkownik otrzymuje wyjaśnienie Poziomu I (metafora ze świata codziennego, zero żargonu) oraz Poziomu II (praktyka inżynieryjna i biznesowa). Priority: must-have
-  > Socrates: Rozważono ryzyko spłycania trudnych pojęć przez metaforę dla 10-latka. Rozstrzygnięcie: Poziom I służy jedynie szybkiej intuicji, a rygor merytoryczny natychmiast dopełnia Poziom II i III.
+### Feynman Engine & Knowledge Graph
+- FR-005: The user receives a Level I explanation (everyday-world metaphor, zero jargon) and Level II explanation (engineering and business practice). Priority: must-have
+  > Socrates: Considered the risk of oversimplifying complex topics with a 10-year-old metaphor. Resolution: Level I serves only for fast intuition, while substantive rigor is immediately provided by Levels II and III.
 
-- FR-006: Użytkownik może leniwie wywołać wygenerowanie i wyświetlenie Poziomu III (formalizm akademicki i aparat pojęciowy) poprzez kliknięcie dedykowanej zakładki. Priority: must-have
-  > Socrates: Rozważono dodatkowy stan ładowania w UI. Rozstrzygnięcie: czytelny indykator postępu i natychmiastowa dostępność Poziomów I i II gwarantują brak poczucia bezczynności.
+- FR-006: The user can lazily trigger generation and display of Level III (academic formalism and conceptual apparatus) by clicking a dedicated tab. Priority: must-have
+  > Socrates: Considered the extra loading state in the UI. Resolution: a clear progress indicator and immediate availability of Levels I and II prevent any sense of idle waiting.
 
-- FR-007: Użytkownik widzi listę pojęć bazowych („Wymagania wstępne”) i może jednym kliknięciem przejść do wyjaśnienia wybranego pojęcia. Priority: must-have
-  > Socrates: Brak kontrargumentu; tworzy naturalną ścieżkę edukacyjną rodzic-dziecko.
+- FR-007: The user sees a list of prerequisite concepts ("Prerequisites") and can navigate with one click to the explanation of a selected concept. Priority: must-have
+  > Socrates: No counter-argument; creates a natural parent-child learning path.
 
-- FR-008: Użytkownik może zażądać alternatywnej analogii dla Poziomu I na żądanie. Priority: nice-to-have
-  > Socrates: Brak kontrargumentu; pozostaje jako nice-to-have omijające cache na życzenie użytkownika.
+- FR-008: The user can request an alternative analogy for Level I on demand. Priority: nice-to-have
+  > Socrates: No counter-argument; remains a nice-to-have bypassing the cache on user request.
 
-### Cache i organizacja danych
-- FR-009: Użytkownik otrzymuje natychmiastową definicję z globalnego cache bazy danych, jeśli para (hasło, dziedzina) została już wcześniej wygenerowana. Priority: must-have
-  > Socrates: Brak kontrargumentu; krytyczny element ochrony budżetu tokenów i szybkości odpowiedzi.
+### Cache & Data Organization
+- FR-009: The user receives an instant definition from the global database cache if the `(term, domain)` pair has already been generated. Priority: must-have
+  > Socrates: No counter-argument; critical for token budget protection and response speed.
 
-- FR-010: Użytkownik może zapisywać wyjaśnione pojęcia w autorskich, jednopoziomowych kolekcjach/folderach tematycznych. Priority: must-have
-  > Socrates: Rozważono narzut CRUD-owy. Rozstrzygnięcie: zachowanie płaskiej struktury kolekcji/tagów bez wielopoziomowego zagnieżdżania.
+- FR-010: The user can save explained concepts into custom, single-level thematic collections/folders. Priority: must-have
+  > Socrates: Considered CRUD overhead. Resolution: keep a flat collection/tag structure without multi-level nesting.
 
 ## Non-Functional Requirements
 
-- **Integralność wiedzy:** Każde zapytanie ma przypisaną dokładnie jedną zweryfikowaną dziedzinę; brak możliwości wygenerowania wyjaśnienia w zawieszeniu kontekstowym lub przy niejednoznacznym haśle.
-- **Prywatność danych:** Prywatna historia wyszukiwań oraz autorskie kolekcje użytkownika są w 100% odizolowane i niedostępne dla innych kont; usunięcie hasła z historii trwale usuwa rekord z profilu użytkownika.
-- **Wydajność i percepcja:** Użytkownik otrzymuje definicję z cache w czasie < 500 ms; przy generowaniu nowej definicji pierwsze informacje zwrotne pojawiają się w < 1 s, a Poziomy I i II są w pełni czytelne w czasie < 3 s.
-- **Dostępność i urządzenia:** Pełna responsywność interfejsu (desktop i urządzenia mobilne) zachowana na dwóch ostatnich głównych wydaniach przeglądarek Chrome, Safari, Firefox i Edge.
+- **Knowledge integrity:** Every query is assigned exactly one verified domain; no explanation can be generated in an ambiguous or unresolved context.
+- **Data privacy:** A user's private search history and custom collections are 100% isolated and inaccessible to other accounts; deleting a term from history permanently removes the record from the user's profile.
+- **Performance & perception:** The user receives a cached definition in `< 500 ms`; when generating a new definition, initial feedback appears in `< 1 s`, and Levels I and II are fully readable in `< 3 s`.
+- **Accessibility & devices:** Full UI responsiveness (desktop and mobile) maintained on the latest two major releases of Chrome, Safari, Firefox, and Edge.
 
 ## Business Logic
 
-Aplikacja przekształca pojęcie techniczne lub naukowe w trzystopniową drabinę poznawczą Feynmana oraz graf pojęć elementarnych, wymuszając jednoznaczność dziedziny i serwując definicje z globalnego rejestru wiedzy.
+The application transforms a technical or scientific concept into a three-tier Feynman cognitive ladder and a graph of foundational concepts, enforcing domain unambiguity and serving definitions from a global knowledge registry.
 
-Reguła operacyjna przyjmuje jako wejście ciąg znaków reprezentujący poszukiwane pojęcie. Jeśli termin występuje w wielu odrębnych dziedzinach wiedzy (np. fizyka, programowanie, żegluga), system wstrzymuje proces wyjaśniania i wymusza na użytkowniku wskazanie jednej, konkretnej domeny. Dopiero jednoznaczna para (pojęcie, dziedzina) stanowi klucz wyszukiwania.
+The operational rule takes a string representing the target concept as input. If the term spans multiple distinct fields of knowledge (e.g., physics, programming, maritime), the system pauses the explanation flow and requires the user to select one specific domain. Only the unambiguous `(concept, domain)` pair forms the lookup key.
 
-Dla zatwierdzonego klucza aplikacja w pierwszej kolejności sprawdza obecność definicji w globalnym rejestrze. W przypadku braku wpisu tworzona jest struktura trójpoziomowa: Poziom I (obrazowa analogia ze świata codziennego), Poziom II (konkretne zastosowanie inżynieryjne lub biznesowe) oraz Poziom III (formalna definicja akademicka). Równolegle wyodrębniane są pojęcia elementarne tworzące graf wymagań wstępnych („zanim zrozumiesz X, poznaj Y i Z”). Użytkownik otrzymuje natychmiast poziomy I i II, podczas gdy poziom III pozostaje w stanie uśpionym do momentu jawnego zażądania przez użytkownika.
+For a confirmed key, the application first checks the global registry for an existing definition. On a miss, a three-tier structure is generated: Level I (vivid everyday-world analogy), Level II (concrete engineering or business application), and Level III (formal academic definition). In parallel, foundational concepts are extracted to form a prerequisites graph ("before you understand X, learn Y and Z"). The user immediately receives Levels I and II, while Level III remains dormant until explicitly requested by the user.
 
 ## Access Control
 
-- **Model użytkownika:** Płaski model uprawnień. Każdy zarejestrowany użytkownik ma takie same uprawnienia w systemie; brak ról administracyjnych w MVP.
-- **Uwierzytelnianie:** Standardowe logowanie (kombinacja email + hasło lub popularne OAuth, np. GitHub/Google) oraz rejestracja nowego konta.
-- **Izolacja danych:** Każdy użytkownik ma wyłączny, odizolowany dostęp do swojej historii wyszukiwań, zakładek i autorskich kolekcji/folderów haseł.
-- **Dostęp publiczny vs chroniony:**
-  - Niezalogowany gość próbujący wejść w chronione zasoby (historia, kolekcje) jest przekierowywany do ekranu logowania/rejestracji.
-  - Wyjaśnienia haseł i globalny cache definicji są odpytywane w ramach uwierzytelnionej sesji.
+- **User model:** Flat permission model. Every registered user has identical permissions in the system; no administrative roles in MVP.
+- **Authentication:** Standard sign-in (email + password or popular OAuth such as GitHub/Google) and new account registration.
+- **Data isolation:** Each user has exclusive, isolated access to their search history, bookmarks, and custom concept collections/folders.
+- **Public vs protected access:**
+  - An unauthenticated guest attempting to access protected resources (history, collections) is redirected to the sign-in/sign-up screen.
+  - Concept explanations and the global definition cache are queried within an authenticated session.
 
 ## Non-Goals
 
-### Funkcjonalne cele wykluczone (Functional non-goals)
-- **Brak modułu społecznościowego „Explore”:** Aplikacja w MVP nie udostępnia publicznego katalogu opracowań ani mechanizmów dzielenia się hasłami między użytkownikami (priorytetem jest prywatne narzędzie nauki).
-- **Brak eksportu do binariów / Anki:** MVP nie generuje plików PDF ani paczek `.apkg` pod fiszki Anki (uniknięcie skomplikowanych parserów binarnych w przeglądarce).
-- **Brak współdzielonych folderów i ról zespołowych:** System nie wspiera workspace'ów wieloosobowych ani udostępniania kolekcji (prosty model pojedynczego użytkownika).
-- **Brak własnego/lokalnego modelu LLM:** Aplikacja nie hostuje modeli inferencyjnych na własnej infrastrukturze, lecz korzysta z zewnętrznego API LLM.
+### Functional Non-Goals
+- **No "Explore" social module:** The MVP does not provide a public catalog of explanations or mechanisms for sharing concepts between users (priority is a private learning tool).
+- **No binary / Anki export:** The MVP does not generate PDF files or `.apkg` Anki flashcard packages (avoiding complex binary parsers in the browser).
+- **No shared folders or team roles:** The system does not support multi-user workspaces or collection sharing (simple single-user model).
+- **No self-hosted / local LLM:** The application does not host inference models on its own infrastructure and relies on an external LLM API.
 
-### Niefunkcjonalne cele wykluczone (Non-functional non-goals)
-- **Brak trybu offline-first:** Aplikacja nie działa w trybie pełnej gotowości bez połączenia sieciowego (wymagane stałe połączenie do bazy danych i API LLM).
+### Non-Functional Non-Goals
+- **No offline-first mode:** The application does not operate in full readiness without network connectivity (a persistent connection to the database and LLM API is required).
 
 ## Open Questions
 
-1. **Jaki zestaw domyślnych kategorii/dziedzin będzie predefiniowany w kroku disambiguation?** — Owner: dev / sesja implementacyjna. Status: do rozstrzygnięcia przed prompt engineeringiem.
-2. **Jaka jest maksymalna liczba pojęć bazowych (prerequisites) generowanych per hasło?** — Sugestia: 2–4 pojęcia kluczowe, aby nie przytłaczać widoku.
+1. **Which set of default categories/domains will be predefined in the disambiguation step?** — Owner: dev / implementation session. Status: to be decided before prompt engineering.
+2. **What is the maximum number of prerequisite concepts generated per term?** — Suggestion: 2–4 key concepts to avoid overwhelming the view.

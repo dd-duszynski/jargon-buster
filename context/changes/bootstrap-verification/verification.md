@@ -36,7 +36,7 @@ hints:
 
 ### Why this stack
 
-Projekt jargon-buster to edukacyjna aplikacja webowa realizowana w modelu jednoosobowym, wymagająca natychmiastowego serwowania treści, zintegrowanej autoryzacji oraz bezpośredniej integracji z modelami LLM. Szablon 10x-astro-starter łączy Astro 7 (architektura islands i wydajne renderowanie brzegowe) z Reactem 19, TypeScriptem i bazą Supabase (PostgreSQL z wbudowanym mechanizmem kont i RLS), co idealnie odpowiada potrzebie globalnego rejestru pojęć i izolacji danych użytkowników. Wdrożenie na Cloudflare Pages gwarantuje minimalne opóźnienia brzegowe przy znikomych kosztach infrastruktury, a pełne otypowanie TypeScriptem i zdefiniowane konwencje struktury projektu ułatwiają precyzyjną współpracę z agentami programistycznymi AI.
+`jargon-buster` is a solo-built educational web application requiring fast content delivery, integrated authentication, and direct LLM integration. The `10x-astro-starter` template combines Astro 7 (islands architecture and performant edge rendering) with React 19, TypeScript, and Supabase (PostgreSQL with built-in auth and RLS), which aligns directly with the need for a global concept registry and per-user data isolation. Deploying on Cloudflare Pages ensures minimal edge latency at negligible infrastructure cost, while full TypeScript typing and established project conventions enable reliable collaboration with AI coding agents.
 
 ## Pre-scaffold verification
 

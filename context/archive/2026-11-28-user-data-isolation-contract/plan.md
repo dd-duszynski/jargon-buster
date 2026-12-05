@@ -2,7 +2,7 @@
 
 ## Overview
 
-Implement Foundation `F-02` (`user-data-isolation-contract`) from `context/foundation/roadmap.md`: a minimal, typed server-side contract for active-session verification and account-level data isolation (`NFR: Prywatność danych`, `Access Control` in `context/foundation/prd.md`). This unblocks `S-04` (`personal-search-history`) and `S-05` (`flat-topic-collections`) without prematurely creating their specific SQL tables.
+Implement Foundation `F-02` (`user-data-isolation-contract`) from `context/foundation/roadmap.md`: a minimal, typed server-side contract for active-session verification and account-level data isolation (`NFR: Data privacy`, `Access Control` in `context/foundation/prd.md`). This unblocks `S-04` (`personal-search-history`) and `S-05` (`flat-topic-collections`) without prematurely creating their specific SQL tables.
 
 ## Current State Analysis
 
@@ -122,7 +122,7 @@ Document the private data isolation & RLS contract in `AGENTS.md` and run the co
 
 - Change identity: `context/changes/user-data-isolation-contract/change.md`
 - Roadmap (`F-02`): `context/foundation/roadmap.md:45,90-101`
-- PRD (`NFR: Prywatność danych`, `Access Control`): `context/foundation/prd.md:95,107-115`
+- PRD (`NFR: Data privacy`, `Access Control`): `context/foundation/prd.md:95,107-115`
 - Existing auth & Supabase: `src/middleware.ts:1-25`, `src/lib/supabase.ts:1-36`
 
 ## Progress

@@ -4,7 +4,7 @@
 
 ## What & Why
 
-Foundation `F-02` establishes the minimal account-level data isolation and active-session verification contract required by `NFR: Prywatność danych` and `Access Control` (`prd.md:95,107-115`) before `S-04` (`personal-search-history`) and `S-05` (`flat-topic-collections`) are built.
+Foundation `F-02` establishes the minimal account-level data isolation and active-session verification contract required by `NFR: Data privacy` and `Access Control` (`prd.md:95,107-115`) before `S-04` (`personal-search-history`) and `S-05` (`flat-topic-collections`) are built.
 
 ## Starting Point
 

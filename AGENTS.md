@@ -2,6 +2,11 @@
 
 `jargon-buster` is an Astro 7 SSR web app with React 19 islands, Tailwind 4, Supabase auth, and shadcn/ui, deployed to Cloudflare Workers (`@context/foundation/prd.md`, `@context/foundation/tech-stack.md`).
 
+## Language Policy
+
+- **Conversation**: Communicate with the user in **Polish** (`pl`).
+- **Artifacts & Code**: Always write all repository artifacts in **English** (`en`), including `.md` files (plans, research, specs, docs), code comments, docstrings, function/variable/type names, and commit messages.
+
 ## Architecture & Conventions
 
 - **Rendering**: Full SSR (`output: "server"` in `@astro.config.mjs`); all routes render server-side by default.
