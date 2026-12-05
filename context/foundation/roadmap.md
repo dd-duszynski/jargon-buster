@@ -49,8 +49,8 @@ Self-directed learners and engineers exploring new domains encounter dense jargo
 | S-04 | personal-search-history | signed-in user views their isolated search history and deletes individual entries or clears the entire history | S-01, F-02 | FR-002 | done |
 | S-05 | flat-topic-collections | signed-in user creates single-level thematic collections, saves explained concepts into them, and browses their private collections | S-01, F-02 | FR-010 | done |
 | S-06 | oauth-provider-signin | user can sign up and sign in via an external identity provider (OAuth) alongside existing email and password sign-in | — | FR-001 | done |
-| S-09 | alternative-level1-analogy | user generates an alternative Level I analogy on demand with a single click | S-01 | FR-008 | ready |
-| S-10 | ui-auth-contract | `/auth/signin`, `/auth/signup`, and `/auth/confirm-email` screens follow the `global.css` + `shadcn/ui` contract | — | NFR: UX / Design System | ready |
+| S-09 | alternative-level1-analogy | user generates an alternative Level I analogy on demand with a single click | S-01 | FR-008 | done |
+| S-10 | ui-auth-contract | `/auth/signin`, `/auth/signup`, and `/auth/confirm-email` screens follow the `global.css` + `shadcn/ui` contract | — | NFR: UX / Design System | done |
 
 ## Streams
 
@@ -210,7 +210,7 @@ Baseline code state as of `2026-11-23` (auto-audit + user confirmation). Foundat
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** The extra on-demand LLM call must not overwrite the canonical Level I entry in the global knowledge registry or exceed the `< 3 s p95` threshold.
-- **Status:** ready
+- **Status:** done
 
 ### S-10: UI Contract (`global.css` + `shadcn/ui`) for Auth Screens
 
@@ -222,7 +222,7 @@ Baseline code state as of `2026-11-23` (auto-audit + user confirmation). Foundat
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Refactoring Tailwind classes and React forms must not break existing smoke tests (`scripts/smoke.mjs`) or the email/password and OAuth sign-in flows.
-- **Status:** ready
+- **Status:** done
 
 ## Backlog Handoff
 
@@ -238,8 +238,8 @@ Baseline code state as of `2026-11-23` (auto-audit + user confirmation). Foundat
 | S-06 | oauth-provider-signin | Sign-in and sign-up via external OAuth provider | yes | Run `/10x-plan oauth-provider-signin` |
 | S-07 | dynamic-domain-suggestions | Dynamic LLM domain suggestions | yes | Run `/10x-new-plan dynamic-domain-suggestions` |
 | S-08 | landing-mind-tree-home | Mind Tree home page from Search History | yes | Run `/10x-new-plan landing-mind-tree-home` |
-| S-09 | alternative-level1-analogy | On-demand alternative analogy for Level I (`FR-008`) | yes | `S-01` done, parallel with `S-10` — Run `/10x-new-plan alternative-level1-analogy` |
-| S-10 | ui-auth-contract | UI contract (`global.css` + `shadcn/ui`) for `/auth/*` screens | yes | No prerequisites, parallel with `S-09` — Run `/10x-ui` or `/10x-new-plan ui-auth-contract` |
+| S-09 | alternative-level1-analogy | On-demand alternative analogy for Level I (`FR-008`) | done | Implemented and merged to `main` |
+| S-10 | ui-auth-contract | UI contract (`global.css` + `shadcn/ui`) for `/auth/*` screens | done | Implemented and merged to `main` |
 
 ## Open Roadmap Questions
 
