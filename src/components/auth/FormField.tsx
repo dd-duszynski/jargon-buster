@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 import { CircleAlert } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-
-const inputBase =
-  "w-full rounded-lg bg-white/10 border px-3 py-2 pl-10 text-white placeholder-white/40 focus:outline-none focus:ring-2 transition-colors";
 
 interface FormFieldProps {
   id: string;
@@ -17,6 +16,8 @@ interface FormFieldProps {
   hint?: ReactNode;
   icon: ReactNode;
   endContent?: ReactNode;
+  disabled?: boolean;
+  autoComplete?: string;
 }
 
 export function FormField({
@@ -31,15 +32,29 @@ export function FormField({
   hint,
   icon,
   endContent,
+  disabled = false,
+  autoComplete,
 }: FormFieldProps) {
+  const errorId = `${id}-error`;
+  const hintId = `${id}-hint`;
+  const describedBy = error ? errorId : hint ? hintId : undefined;
+
   return (
-    <div>
-      <label htmlFor={id} className="mb-1 block text-sm text-blue-100/80">
+    <div className="group space-y-1.5" data-disabled={disabled ? "true" : undefined}>
+      <Label htmlFor={id} className="text-foreground">
         {label}
-      </label>
+      </Label>
       <div className="relative">
-        <span className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-white/40">{icon}</span>
-        <input
+        <span
+          aria-hidden="true"
+          className={cn(
+            "text-muted-foreground pointer-events-none absolute top-1/2 left-3 flex size-4 -translate-y-1/2 items-center justify-center",
+            disabled && "opacity-50",
+          )}
+        >
+          {icon}
+        </span>
+        <Input
           id={id}
           name={name ?? id}
           type={type}
@@ -48,21 +63,22 @@ export function FormField({
             onChange(e.target.value);
           }}
           placeholder={placeholder}
-          className={cn(
-            inputBase,
-            error ? "border-red-400/60 focus:ring-red-400" : "border-white/20 focus:ring-purple-400",
-          )}
+          disabled={disabled}
+          autoComplete={autoComplete}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          className={cn("pl-10", endContent && "pr-10")}
         />
         {endContent}
       </div>
       {error ? (
-        <p className="mt-1 flex items-center gap-1 text-xs text-red-300">
-          <CircleAlert className="size-3" />
-          {error}
+        <p id={errorId} role="alert" className="text-destructive flex items-center gap-1.5 text-xs">
+          <CircleAlert className="size-3.5 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
         </p>
-      ) : (
-        hint
-      )}
+      ) : hint ? (
+        <div id={hintId}>{hint}</div>
+      ) : null}
     </div>
   );
 }

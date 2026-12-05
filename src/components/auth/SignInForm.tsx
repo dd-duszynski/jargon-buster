@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Mail, Lock, LogIn } from "lucide-react";
 import { FormField } from "@/components/auth/FormField";
 import { PasswordToggle } from "@/components/auth/PasswordToggle";
@@ -13,7 +13,21 @@ export default function SignInForm({ serverError }: Props) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+
+  useEffect(() => {
+    function handlePageShow(event: PageTransitionEvent) {
+      if (event.persisted) {
+        setIsSubmitting(false);
+      }
+    }
+
+    window.addEventListener("pageshow", handlePageShow);
+    return () => {
+      window.removeEventListener("pageshow", handlePageShow);
+    };
+  }, []);
 
   function validate() {
     const next: typeof errors = {};
@@ -36,7 +50,9 @@ export default function SignInForm({ serverError }: Props) {
   function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     if (!validate()) {
       e.preventDefault();
+      return;
     }
+    setIsSubmitting(true);
   }
 
   return (
@@ -52,6 +68,8 @@ export default function SignInForm({ serverError }: Props) {
         }}
         placeholder="you@example.com"
         error={errors.email}
+        disabled={isSubmitting}
+        autoComplete="email"
         icon={<Mail className="size-4" />}
       />
 
@@ -66,10 +84,13 @@ export default function SignInForm({ serverError }: Props) {
         }}
         placeholder="Your password"
         error={errors.password}
+        disabled={isSubmitting}
+        autoComplete="current-password"
         icon={<Lock className="size-4" />}
         endContent={
           <PasswordToggle
             visible={showPassword}
+            disabled={isSubmitting}
             onToggle={() => {
               setShowPassword(!showPassword);
             }}
@@ -79,7 +100,7 @@ export default function SignInForm({ serverError }: Props) {
 
       <ServerError message={serverError} />
 
-      <SubmitButton pendingText="Signing in..." icon={<LogIn className="size-4" />}>
+      <SubmitButton pendingText="Signing in..." isPending={isSubmitting} icon={<LogIn className="size-4" />}>
         Sign in
       </SubmitButton>
     </form>

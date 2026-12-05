@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Mail, Lock, UserPlus } from "lucide-react";
 import { FormField } from "@/components/auth/FormField";
 import { PasswordToggle } from "@/components/auth/PasswordToggle";
@@ -17,7 +17,21 @@ export default function SignUpForm({ serverError }: Props) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string; confirmPassword?: string }>({});
+
+  useEffect(() => {
+    function handlePageShow(event: PageTransitionEvent) {
+      if (event.persisted) {
+        setIsSubmitting(false);
+      }
+    }
+
+    window.addEventListener("pageshow", handlePageShow);
+    return () => {
+      window.removeEventListener("pageshow", handlePageShow);
+    };
+  }, []);
 
   function validate() {
     const next: typeof errors = {};
@@ -51,12 +65,14 @@ export default function SignUpForm({ serverError }: Props) {
   function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     if (!validate()) {
       e.preventDefault();
+      return;
     }
+    setIsSubmitting(true);
   }
 
   const passwordHint =
     !errors.password && password.length > 0 && password.length < MIN_PASSWORD_LENGTH ? (
-      <p className="mt-1 text-xs text-blue-100/50">
+      <p className="text-muted-foreground text-xs">
         {MIN_PASSWORD_LENGTH - password.length} more character
         {MIN_PASSWORD_LENGTH - password.length !== 1 ? "s" : ""} needed
       </p>
@@ -75,6 +91,8 @@ export default function SignUpForm({ serverError }: Props) {
         }}
         placeholder="you@example.com"
         error={errors.email}
+        disabled={isSubmitting}
+        autoComplete="email"
         icon={<Mail className="size-4" />}
       />
 
@@ -90,10 +108,13 @@ export default function SignUpForm({ serverError }: Props) {
         placeholder="Min. 6 characters"
         error={errors.password}
         hint={passwordHint}
+        disabled={isSubmitting}
+        autoComplete="new-password"
         icon={<Lock className="size-4" />}
         endContent={
           <PasswordToggle
             visible={showPassword}
+            disabled={isSubmitting}
             onToggle={() => {
               setShowPassword(!showPassword);
             }}
@@ -113,10 +134,13 @@ export default function SignUpForm({ serverError }: Props) {
         }}
         placeholder="Re-enter your password"
         error={errors.confirmPassword}
+        disabled={isSubmitting}
+        autoComplete="new-password"
         icon={<Lock className="size-4" />}
         endContent={
           <PasswordToggle
             visible={showConfirmPassword}
+            disabled={isSubmitting}
             onToggle={() => {
               setShowConfirmPassword(!showConfirmPassword);
             }}
@@ -126,7 +150,7 @@ export default function SignUpForm({ serverError }: Props) {
 
       <ServerError message={serverError} />
 
-      <SubmitButton pendingText="Creating account..." icon={<UserPlus className="size-4" />}>
+      <SubmitButton pendingText="Creating account..." isPending={isSubmitting} icon={<UserPlus className="size-4" />}>
         Create account
       </SubmitButton>
     </form>

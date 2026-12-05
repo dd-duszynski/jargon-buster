@@ -1,0 +1,25 @@
+---
+import { Button } from "@/components/ui/button";
+
+const OAUTH_PROVIDERS = [
+  { id: "google", label: "Kontynuuj z Google" },
+  { id: "github", label: "Kontynuuj z GitHub" },
+] as const;
+---
+
+<div class="my-5 flex items-center gap-3 text-xs text-muted-foreground" role="separator" aria-label="or">
+  <div class="h-px flex-1 bg-border" />
+  <span>lub</span>
+  <div class="h-px flex-1 bg-border" />
+</div>
+
+<div class="flex flex-col gap-2.5">
+  {OAUTH_PROVIDERS.map((provider) => (
+    <form method="POST" action="/api/auth/oauth">
+      <input type="hidden" name="provider" value={provider.id} />
+      <Button type="submit" variant="outline" className="w-full cursor-pointer active:opacity-90">
+        {provider.label}
+      </Button>
+    </form>
+  ))}
+</div>
