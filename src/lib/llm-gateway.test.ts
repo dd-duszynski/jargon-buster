@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createGeminiGateway,
   DEFAULT_GEMINI_MODEL,
+  FEYNMAN_ALTERNATIVE_LEVEL1_RESPONSE_SCHEMA,
   FEYNMAN_CORE_RESPONSE_SCHEMA,
   FEYNMAN_LEVEL3_RESPONSE_SCHEMA,
   feynmanCoreSchema,
@@ -363,5 +364,58 @@ describe("Gemini LLM gateway", () => {
     const schemaMismatchError = await captureGatewayError(schemaMismatchCall);
     expect(schemaMismatchError.code).toBe("INVALID_RESPONSE");
     expect(schemaMismatchFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("generateAlternativeLevel1 sends FEYNMAN_ALTERNATIVE_LEVEL1_RESPONSE_SCHEMA, validates level1, and emits SLA telemetry", async () => {
+    const fetchSpy = vi.fn<GeminiFetch>(() =>
+      Promise.resolve(createGeminiJsonResponse({ level1: "  Port jest jak peron na dworcu kolejowym. " })),
+    );
+
+    const gateway = createGeminiGateway({
+      apiKey: "test-key",
+      fetch: fetchSpy,
+      now: createSteppedClock([200, 1150]),
+    });
+
+    const result = await gateway.generateAlternativeLevel1({
+      prompt: "Wygeneruj alternatywną analogię dla hasła Port.",
+      systemInstruction: "Stosuj technikę Feynmana.",
+      temperature: 0.7,
+    });
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const [, init] = fetchSpy.mock.calls[0];
+    const body = parseJsonBody(init);
+    expect(body.generationConfig).toEqual({
+      temperature: 0.7,
+      thinkingConfig: { thinkingBudget: 0 },
+      responseMimeType: "application/json",
+      responseSchema: FEYNMAN_ALTERNATIVE_LEVEL1_RESPONSE_SCHEMA,
+    });
+    expect(result).toEqual({
+      data: {
+        level1: "Port jest jak peron na dworcu kolejowym.",
+      },
+      metrics: {
+        model: DEFAULT_GEMINI_MODEL,
+        latencyMs: 950,
+        slaThresholdMs: LLM_SLA_THRESHOLD_MS,
+        slaBreached: false,
+      },
+    });
+  });
+
+  it("generateAlternativeLevel1 rejects blank level1 with INVALID_RESPONSE and zero retries", async () => {
+    const fetchSpy = vi.fn<GeminiFetch>(() => Promise.resolve(createGeminiJsonResponse({ level1: "   " })));
+    const gateway = createGeminiGateway({
+      apiKey: "test-key",
+      fetch: fetchSpy,
+    });
+
+    const error = await captureGatewayError(
+      gateway.generateAlternativeLevel1({ prompt: "Wygeneruj alternatywną analogię." }),
+    );
+    expect(error.code).toBe("INVALID_RESPONSE");
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 });

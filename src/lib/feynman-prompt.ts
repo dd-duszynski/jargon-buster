@@ -17,6 +17,7 @@ export const PREDEFINED_DOMAINS: readonly PredefinedDomain[] = [
 ] as const;
 
 const FEYNMAN_CORE_TEMPERATURE = 0.2;
+const ALTERNATIVE_LEVEL1_TEMPERATURE = 0.7;
 
 const FEYNMAN_SYSTEM_INSTRUCTION = [
   "Jesteś ekspertem edukacji technicznej i naukowej stosującym technikę Feynmana.",
@@ -59,5 +60,35 @@ export function buildFeynmanLevel3Prompt(key: ConceptKey): LlmPromptRequest {
     systemInstruction: FEYNMAN_SYSTEM_INSTRUCTION,
     prompt,
     temperature: FEYNMAN_CORE_TEMPERATURE,
+  };
+}
+
+/**
+ * Builds the Polish Feynman Level I alternative-analogy prompt for `generateAlternativeLevel1`.
+ */
+export function buildAlternativeLevel1Prompt(key: ConceptKey, previousAnalogies: readonly string[]): LlmPromptRequest {
+  const cleanedPrevious = previousAnalogies.map((analogy) => analogy.trim()).filter((analogy) => analogy.length > 0);
+
+  const lines = [
+    `Wyjaśnij pojęcie "${key.displayTerm}" w kontekście dziedziny "${key.domain}" za pomocą zupełnie nowej, świeżej codziennej analogii (Poziom I).`,
+    "",
+    "Wymagania dotyczące pola odpowiedzi JSON:",
+    "- level1 (Poziom I): Codzienna, obrazowa analogia zrozumiała dla 10-latka, bez żargonu technicznego i skrótów, oparta na zupełnie innym obszarze życia codziennego lub metaforze niż dotychczasowe próby.",
+  ];
+
+  if (cleanedPrevious.length > 0) {
+    lines.push(
+      "",
+      "Dotychczasowe analogie, których metafory i porównania należy stanowczo pominąć (wymyśl zupełnie inny przykład):",
+    );
+    for (const [index, analogy] of cleanedPrevious.entries()) {
+      lines.push(`${index + 1}. ${analogy}`);
+    }
+  }
+
+  return {
+    systemInstruction: FEYNMAN_SYSTEM_INSTRUCTION,
+    prompt: lines.join("\n"),
+    temperature: ALTERNATIVE_LEVEL1_TEMPERATURE,
   };
 }

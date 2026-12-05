@@ -260,11 +260,16 @@ function createMockLlmGateway(overrides: Partial<LlmGateway> = {}): {
     overrides.generateStructured ??
     (() => Promise.reject(new Error("generateStructured should not be called directly.")));
 
+  const generateAlternativeLevel1: LlmGateway["generateAlternativeLevel1"] =
+    overrides.generateAlternativeLevel1 ??
+    (() => Promise.reject(new Error("generateAlternativeLevel1 should not be called directly.")));
+
   return {
     gateway: {
       generateStructured,
       generateFeynmanCore: generateFeynmanCoreSpy,
       generateFeynmanLevel3: generateFeynmanLevel3Spy,
+      generateAlternativeLevel1,
     },
     generateFeynmanCoreSpy,
     generateFeynmanLevel3Spy,

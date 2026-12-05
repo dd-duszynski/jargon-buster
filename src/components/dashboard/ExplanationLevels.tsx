@@ -21,6 +21,10 @@ export interface ExplanationLevelsProps {
   isLevel3Loading: boolean;
   level3ErrorMessage: string | null;
   level3Telemetry: RegistryTelemetryEvent | null;
+  alternativeAnalogies?: string[];
+  activeAnalogyIndex?: number;
+  isAlternativeAnalogyLoading?: boolean;
+  alternativeAnalogyError?: string | null;
   collections: CollectionEntry[];
   effectiveSelectedCollectionId: string;
   isSavingToCollection: boolean;
@@ -34,6 +38,9 @@ export interface ExplanationLevelsProps {
   onPrerequisiteClick: (prerequisite: string) => void;
   onLevel3Click: () => void;
   onLevel3Retry: () => void;
+  onRequestAlternativeAnalogy?: () => void;
+  onRetryAlternativeAnalogy?: () => void;
+  onSelectAnalogy?: (index: number) => void;
   onSelectCollection: (collectionId: string) => void;
   onSaveToCollection: () => void;
 }
@@ -50,6 +57,10 @@ export function ExplanationLevels({
   isLevel3Loading,
   level3ErrorMessage,
   level3Telemetry,
+  alternativeAnalogies = [],
+  activeAnalogyIndex = 0,
+  isAlternativeAnalogyLoading = false,
+  alternativeAnalogyError = null,
   collections,
   effectiveSelectedCollectionId,
   isSavingToCollection,
@@ -63,9 +74,16 @@ export function ExplanationLevels({
   onPrerequisiteClick,
   onLevel3Click,
   onLevel3Retry,
+  onRequestAlternativeAnalogy,
+  onRetryAlternativeAnalogy,
+  onSelectAnalogy,
   onSelectCollection,
   onSaveToCollection,
 }: ExplanationLevelsProps) {
+  const allAnalogies = result ? [result.entry.level1, ...alternativeAnalogies] : [];
+  const safeAnalogyIndex = activeAnalogyIndex >= 0 && activeAnalogyIndex < allAnalogies.length ? activeAnalogyIndex : 0;
+  const displayedAnalogy = allAnalogies[safeAnalogyIndex] ?? "";
+
   return (
     <>
       {/* Error banner with retry */}
@@ -168,13 +186,94 @@ export function ExplanationLevels({
                     onClick={onToggleLevel1}
                     className="focus-visible:ring-ring/50 flex w-full cursor-pointer items-center justify-between gap-2 rounded-md text-left outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50"
                   >
-                    <h3 className="text-primary text-sm font-semibold tracking-wide uppercase">Poziom I — Intuicja</h3>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-primary text-sm font-semibold tracking-wide uppercase">
+                        Poziom I — Intuicja
+                      </h3>
+                      {safeAnalogyIndex > 0 ? <Badge variant="secondary">Alternatywa #{safeAnalogyIndex}</Badge> : null}
+                    </div>
                     <span aria-hidden="true" className="text-primary text-xs">
                       {isLevel1Open ? "▾" : "▸"}
                     </span>
                   </button>
                   {isLevel1Open ? (
-                    <p className="text-foreground/90 mt-3 text-sm leading-relaxed">{result.entry.level1}</p>
+                    <>
+                      <p className="text-foreground/90 mt-3 text-sm leading-relaxed">{displayedAnalogy}</p>
+
+                      {isAlternativeAnalogyLoading ? (
+                        <div
+                          role="status"
+                          aria-live="polite"
+                          aria-label="Generowanie alternatywnej analogii"
+                          className="border-border bg-muted/30 mt-3 space-y-2 rounded-lg border p-3"
+                        >
+                          <Skeleton className="h-3 w-full" />
+                          <Skeleton className="h-3 w-4/5" />
+                        </div>
+                      ) : null}
+
+                      {!isAlternativeAnalogyLoading && alternativeAnalogyError ? (
+                        <Alert
+                          variant="destructive"
+                          className="border-destructive/40 bg-destructive/15 mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+                        >
+                          <AlertDescription className="text-destructive-foreground">
+                            {alternativeAnalogyError}
+                          </AlertDescription>
+                          {onRetryAlternativeAnalogy ? (
+                            <Button type="button" variant="outline" size="sm" onClick={onRetryAlternativeAnalogy}>
+                              Spróbuj ponownie
+                            </Button>
+                          ) : null}
+                        </Alert>
+                      ) : null}
+
+                      <div className="border-border mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+                        {allAnalogies.length > 1 ? (
+                          <div
+                            className="flex flex-wrap items-center gap-1.5"
+                            role="group"
+                            aria-label="Wersje analogii"
+                          >
+                            {allAnalogies.map((_, index) => {
+                              const isSelected = safeAnalogyIndex === index;
+                              const label = index === 0 ? "Oryginalna" : `Alternatywa #${index}`;
+                              return (
+                                <Button
+                                  key={`analogy-${index}`}
+                                  type="button"
+                                  size="sm"
+                                  variant={isSelected ? "default" : "outline"}
+                                  aria-pressed={isSelected}
+                                  disabled={isAlternativeAnalogyLoading}
+                                  onClick={() => {
+                                    onSelectAnalogy?.(index);
+                                  }}
+                                  className="rounded-full text-xs"
+                                >
+                                  {label}
+                                </Button>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <span className="text-muted-foreground text-xs">Ta metafora nie trafia?</span>
+                        )}
+
+                        {onRequestAlternativeAnalogy ? (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={isAlternativeAnalogyLoading}
+                            onClick={onRequestAlternativeAnalogy}
+                            className="text-xs"
+                          >
+                            {isAlternativeAnalogyLoading ? "Generowanie..." : "Inna analogia"}
+                          </Button>
+                        ) : null}
+                      </div>
+                    </>
                   ) : null}
                 </article>
               </CardContent>

@@ -105,6 +105,7 @@ describe("POST /api/concepts/resolve", () => {
       generateStructured: vi.fn(),
       generateFeynmanCore: vi.fn(),
       generateFeynmanLevel3: vi.fn(),
+      generateAlternativeLevel1: vi.fn(),
     });
     mockCreateKnowledgeRegistry.mockReturnValue({
       getCachedConcept: vi.fn(),

@@ -92,6 +92,10 @@ export interface FeynmanLevel3Output {
   level3: string;
 }
 
+export interface FeynmanAlternativeLevel1Output {
+  level1: string;
+}
+
 export const feynmanCoreSchema = z.object({
   level1: z.string().trim().min(1),
   level2: z.string().trim().min(1),
@@ -123,6 +127,18 @@ export const FEYNMAN_LEVEL3_RESPONSE_SCHEMA: GeminiResponseSchema = {
   required: ["level3"],
 };
 
+export const feynmanAlternativeLevel1Schema = z.object({
+  level1: z.string().trim().min(1),
+});
+
+export const FEYNMAN_ALTERNATIVE_LEVEL1_RESPONSE_SCHEMA: GeminiResponseSchema = {
+  type: "OBJECT",
+  properties: {
+    level1: { type: "STRING" },
+  },
+  required: ["level1"],
+};
+
 export function buildFeynmanCoreRequest(request: LlmPromptRequest): StructuredLlmRequest<FeynmanCoreOutput> {
   return {
     ...request,
@@ -139,10 +155,23 @@ export function buildFeynmanLevel3Request(request: LlmPromptRequest): Structured
   };
 }
 
+export function buildAlternativeLevel1Request(
+  request: LlmPromptRequest,
+): StructuredLlmRequest<FeynmanAlternativeLevel1Output> {
+  return {
+    ...request,
+    responseSchema: FEYNMAN_ALTERNATIVE_LEVEL1_RESPONSE_SCHEMA,
+    schema: feynmanAlternativeLevel1Schema,
+  };
+}
+
 export interface LlmGateway {
   generateStructured: <T>(request: StructuredLlmRequest<T>) => Promise<StructuredLlmResult<T>>;
   generateFeynmanCore: (request: LlmPromptRequest) => Promise<StructuredLlmResult<FeynmanCoreOutput>>;
   generateFeynmanLevel3: (request: LlmPromptRequest) => Promise<StructuredLlmResult<FeynmanLevel3Output>>;
+  generateAlternativeLevel1: (
+    request: LlmPromptRequest,
+  ) => Promise<StructuredLlmResult<FeynmanAlternativeLevel1Output>>;
 }
 
 export type GeminiFetch = (url: string, init: RequestInit) => Promise<Response>;
@@ -413,6 +442,7 @@ export function createGeminiGateway(options: GeminiGatewayOptions = {}): LlmGate
     generateStructured,
     generateFeynmanCore: (request) => gateway.generateStructured(buildFeynmanCoreRequest(request)),
     generateFeynmanLevel3: (request) => gateway.generateStructured(buildFeynmanLevel3Request(request)),
+    generateAlternativeLevel1: (request) => gateway.generateStructured(buildAlternativeLevel1Request(request)),
   };
 
   return gateway;

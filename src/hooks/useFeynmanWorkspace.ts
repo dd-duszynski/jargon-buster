@@ -17,9 +17,14 @@ interface ResolveConceptErrorResponse {
 }
 
 export const CUSTOM_DOMAIN_KEY = "__custom__";
+const MAX_PREVIOUS_ANALOGIES = 5;
 const DEFAULT_DOMAINS = PREDEFINED_DOMAINS.map((domain) => domain.label);
 
-function mapErrorMessage(status: number, payload: ResolveConceptErrorResponse | null): string {
+function mapErrorMessage(
+  status: number,
+  payload: ResolveConceptErrorResponse | null,
+  defaultMessage = "Nie udało się wygenerować wyjaśnienia. Spróbuj ponownie.",
+): string {
   const code = payload?.error?.code;
   if (status === 401 || code === "UNAUTHENTICATED") {
     return "Sesja wygasła. Zaloguj się ponownie, aby kontynuować.";
@@ -33,7 +38,7 @@ function mapErrorMessage(status: number, payload: ResolveConceptErrorResponse | 
   if (status === 504 || code === "TIMEOUT") {
     return "Przekroczono czas oczekiwania na odpowiedź modelu. Spróbuj ponownie.";
   }
-  return "Nie udało się wygenerować wyjaśnienia. Spróbuj ponownie.";
+  return defaultMessage;
 }
 
 export interface UseFeynmanWorkspaceOptions {
@@ -71,6 +76,10 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
   const [isLevel3Loading, setIsLevel3Loading] = useState(false);
   const [level3ErrorMessage, setLevel3ErrorMessage] = useState<string | null>(null);
   const [level3Telemetry, setLevel3Telemetry] = useState<RegistryTelemetryEvent | null>(null);
+  const [alternativeAnalogies, setAlternativeAnalogies] = useState<string[]>([]);
+  const [activeAnalogyIndex, setActiveAnalogyIndex] = useState(0);
+  const [isAlternativeAnalogyLoading, setIsAlternativeAnalogyLoading] = useState(false);
+  const [alternativeAnalogyError, setAlternativeAnalogyError] = useState<string | null>(null);
   const [historyEntries, setHistoryEntries] = useState<SearchHistoryEntry[]>([]);
   const [isHistoryLoading, setIsHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState<string | null>(null);
@@ -93,6 +102,7 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
   const suggestAbortRef = useRef<AbortController | null>(null);
   const resolveAbortRef = useRef<AbortController | null>(null);
   const level3AbortRef = useRef<AbortController | null>(null);
+  const alternativeAnalogyAbortRef = useRef<AbortController | null>(null);
   const historyAbortRef = useRef<AbortController | null>(null);
   const collectionsAbortRef = useRef<AbortController | null>(null);
   const didInitTermRef = useRef(false);
@@ -295,6 +305,8 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
       resolveAbortRef.current = null;
       level3AbortRef.current?.abort();
       level3AbortRef.current = null;
+      alternativeAnalogyAbortRef.current?.abort();
+      alternativeAnalogyAbortRef.current = null;
     };
   }, []);
 
@@ -338,6 +350,15 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
     });
   }
 
+  function resetAlternativeAnalogies() {
+    alternativeAnalogyAbortRef.current?.abort();
+    alternativeAnalogyAbortRef.current = null;
+    setAlternativeAnalogies([]);
+    setActiveAnalogyIndex(0);
+    setIsAlternativeAnalogyLoading(false);
+    setAlternativeAnalogyError(null);
+  }
+
   async function resolveConcept(
     targetTerm: string,
     targetDomain: string,
@@ -353,6 +374,7 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
 
     level3AbortRef.current?.abort();
     level3AbortRef.current = null;
+    resetAlternativeAnalogies();
     setIsLoading(true);
     setErrorMessage(null);
 
@@ -393,6 +415,7 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
       setIsLevel3Loading(false);
       setLevel3ErrorMessage(null);
       setLevel3Telemetry(null);
+      resetAlternativeAnalogies();
       void loadHistory();
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") {
@@ -428,6 +451,7 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
     resolveAbortRef.current = null;
     level3AbortRef.current?.abort();
     level3AbortRef.current = null;
+    resetAlternativeAnalogies();
 
     setNavigationHistory((prev) => prev.slice(0, targetIndex));
     setResult(targetResult);
@@ -782,6 +806,108 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
     setIsLevel3Open((prev) => !prev);
   }
 
+  async function fetchAlternativeAnalogy(
+    targetTerm: string,
+    targetDomain: string,
+    originalAnalogy: string,
+    existingAlternatives: readonly string[],
+  ) {
+    alternativeAnalogyAbortRef.current?.abort();
+    const controller = new AbortController();
+    alternativeAnalogyAbortRef.current = controller;
+
+    setIsAlternativeAnalogyLoading(true);
+    setAlternativeAnalogyError(null);
+
+    const allPrevious = [originalAnalogy, ...existingAlternatives];
+    const previousAnalogies =
+      allPrevious.length <= MAX_PREVIOUS_ANALOGIES
+        ? allPrevious
+        : [originalAnalogy, ...existingAlternatives.slice(-(MAX_PREVIOUS_ANALOGIES - 1))];
+
+    try {
+      const response = await fetch("/api/concepts/alternative-analogy", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          term: targetTerm,
+          domain: targetDomain,
+          previousAnalogies,
+        }),
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        const errorPayload = (await response.json().catch(() => null)) as ResolveConceptErrorResponse | null;
+        if (controller.signal.aborted || alternativeAnalogyAbortRef.current !== controller) {
+          return;
+        }
+        setAlternativeAnalogyError(
+          mapErrorMessage(
+            response.status,
+            errorPayload,
+            "Nie udało się wygenerować alternatywnej analogii. Spróbuj ponownie.",
+          ),
+        );
+        return;
+      }
+
+      const data = (await response.json()) as { analogy?: string };
+      if (controller.signal.aborted || alternativeAnalogyAbortRef.current !== controller) {
+        return;
+      }
+
+      const nextAnalogy = typeof data.analogy === "string" ? data.analogy.trim() : "";
+      if (nextAnalogy.length === 0) {
+        setAlternativeAnalogyError("Nie udało się wygenerować alternatywnej analogii. Spróbuj ponownie.");
+        return;
+      }
+
+      const nextAlternatives = [...existingAlternatives, nextAnalogy];
+      setAlternativeAnalogies(nextAlternatives);
+      setActiveAnalogyIndex(nextAlternatives.length);
+      setIsLevel1Open(true);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        return;
+      }
+      if (controller.signal.aborted || alternativeAnalogyAbortRef.current !== controller) {
+        return;
+      }
+      setAlternativeAnalogyError("Błąd połączenia z serwerem. Sprawdź sieć i spróbuj ponownie.");
+    } finally {
+      if (alternativeAnalogyAbortRef.current === controller) {
+        alternativeAnalogyAbortRef.current = null;
+        setIsAlternativeAnalogyLoading(false);
+      }
+    }
+  }
+
+  function handleRequestAlternativeAnalogy() {
+    if (!result || isLoading || isAlternativeAnalogyLoading) {
+      return;
+    }
+    void fetchAlternativeAnalogy(
+      result.entry.displayTerm,
+      result.entry.domain,
+      result.entry.level1,
+      alternativeAnalogies,
+    );
+  }
+
+  function handleRetryAlternativeAnalogy() {
+    handleRequestAlternativeAnalogy();
+  }
+
+  function handleSelectAnalogy(index: number) {
+    if (index < 0 || index > alternativeAnalogies.length) {
+      return;
+    }
+    setActiveAnalogyIndex(index);
+  }
+
   return {
     term,
     trimmedTerm,
@@ -803,6 +929,10 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
     isLevel3Loading,
     level3ErrorMessage,
     level3Telemetry,
+    alternativeAnalogies,
+    activeAnalogyIndex,
+    isAlternativeAnalogyLoading,
+    alternativeAnalogyError,
     historyEntries,
     isHistoryLoading,
     historyError,
@@ -835,6 +965,9 @@ export function useFeynmanWorkspace(options: UseFeynmanWorkspaceOptions = {}) {
     toggleLevel3,
     handleLevel3Click,
     handleLevel3Retry,
+    handleRequestAlternativeAnalogy,
+    handleRetryAlternativeAnalogy,
+    handleSelectAnalogy,
     handleSelectHistoryEntry,
     handleDeleteHistoryEntry,
     handleClearHistory,

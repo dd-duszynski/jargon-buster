@@ -58,6 +58,10 @@ export function FeynmanWorkspace({ userEmail, initialTerm }: FeynmanWorkspacePro
         isLevel3Loading={workspace.isLevel3Loading}
         level3ErrorMessage={workspace.level3ErrorMessage}
         level3Telemetry={workspace.level3Telemetry}
+        alternativeAnalogies={workspace.alternativeAnalogies}
+        activeAnalogyIndex={workspace.activeAnalogyIndex}
+        isAlternativeAnalogyLoading={workspace.isAlternativeAnalogyLoading}
+        alternativeAnalogyError={workspace.alternativeAnalogyError}
         collections={workspace.collections}
         effectiveSelectedCollectionId={workspace.effectiveSelectedCollectionId}
         isSavingToCollection={workspace.isSavingToCollection}
@@ -71,6 +75,9 @@ export function FeynmanWorkspace({ userEmail, initialTerm }: FeynmanWorkspacePro
         onPrerequisiteClick={workspace.handlePrerequisiteClick}
         onLevel3Click={workspace.handleLevel3Click}
         onLevel3Retry={workspace.handleLevel3Retry}
+        onRequestAlternativeAnalogy={workspace.handleRequestAlternativeAnalogy}
+        onRetryAlternativeAnalogy={workspace.handleRetryAlternativeAnalogy}
+        onSelectAnalogy={workspace.handleSelectAnalogy}
         onSelectCollection={workspace.handleSelectCollection}
         onSaveToCollection={() => {
           void workspace.handleSaveToCollection();
